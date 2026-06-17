@@ -1,0 +1,2507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4f46e5">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل جرعات الأطفال</title>
+    <style>
+        :root {
+            --emergency-color: #e74c3c;
+            --antibiotic-color: #2980b9;
+            --syrup-color: #27ae60;
+            --safe-color: #2ecc71;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--bg-gradient); min-height: 100vh; padding: 15px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: rgba(255,255,255,0.95); border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        h2.title { text-align: center; color: #2c3e50; margin-bottom: 20px; font-size: 1.6rem; border-bottom: 3px solid #34495e; padding-bottom: 10px; }
+        .top-inputs { display:flex; flex-direction:column; gap:12px; margin-bottom:20px; background:#ecf0f1; padding:15px; border-radius:15px; border:1px solid #bdc3c7; }
+        .weight-row { display:flex; align-items:center; gap:10px; }
+        label { font-weight:bold; color:#2c3e50; font-size:1.05rem; white-space:nowrap; }
+        input[type="number"], input[type="text"], select { width:100%; padding:12px; border:2px solid #bdc3c7; border-radius:10px; font-size:1.1rem; font-weight:bold; text-align:center; transition:all 0.3s ease; }
+        input:focus, select:focus { border-color:#34495e; outline:none; box-shadow:0 0 8px rgba(52,73,94,0.3); }
+        .btn-emergency-weight { background:#d35400; color:white; border:none; padding:12px; border-radius:10px; font-size:1rem; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:background 0.3s; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+        .btn-emergency-weight:hover { background:#b34500; }
+        .btn-blood-calculator { background:#c0392b; color:white; border:none; padding:12px; border-radius:10px; font-size:1rem; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:background 0.3s; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+        .btn-blood-calculator:hover { background:#a93226; }
+        .blood-grid { display:flex; flex-direction:column; gap:10px; }
+        .blood-row { background:#f8f9fa; border-right:5px solid #c0392b; padding:12px; border-radius:8px; text-align:center; }
+        .blood-label { font-weight:bold; color:#2c3e50; margin-bottom:4px; }
+        .blood-value { font-size:1.25rem; font-weight:bold; color:#c0392b; }
+
+        .btn-favorites-filter { background:#f39c12; color:white; border:none; padding:11px; border-radius:10px; font-size:1rem; font-weight:bold; cursor:pointer; transition:background 0.25s, transform 0.15s; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+        .btn-favorites-filter:hover { background:#d68910; transform:translateY(-1px); }
+        .btn-favorites-filter.active { background:#8e44ad; }
+        .drug-actions { display:flex; align-items:center; gap:8px; }
+        .fav-star { width:34px; height:34px; border:none; border-radius:50%; background:rgba(255,255,255,0.18); color:#fff; font-size:1.35rem; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.2s, transform 0.15s; }
+        .fav-star:hover { background:rgba(255,255,255,0.32); transform:scale(1.08); }
+        .fav-star.active { color:#ffd700; text-shadow:0 1px 3px rgba(0,0,0,0.35); }
+        .drugs-list { display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow-y:auto; padding-right:5px; }
+        .drug-item { padding:15px; border-radius:12px; cursor:pointer; color:white; display:flex; justify-content:space-between; align-items:center; font-weight:bold; transition:transform 0.2s, box-shadow 0.2s; box-shadow:0 4px 6px rgba(0,0,0,0.08); }
+        .drug-item:hover { transform:translateY(-2px); box-shadow:0 6px 12px rgba(0,0,0,0.15); }
+        .drug-item.emergency { background-color: var(--emergency-color); }
+        .drug-item.antibiotic { background-color: var(--antibiotic-color); }
+        .drug-item.syrup { background-color: var(--syrup-color); }
+        .drug-item.safe { background-color: var(--safe-color); }
+        .drug-names { display:flex; flex-direction:column; gap:2px; }
+        .trade-name { font-size:1.15rem; }
+        .generic-name { font-size:0.9rem; opacity:0.9; font-weight:normal; }
+        .cat-badge { background:rgba(0,0,0,0.2); padding:4px 8px; border-radius:20px; font-size:0.8rem; text-align:center; min-width:86px; }
+        .no-results { text-align:center; padding:20px; color:#7f8c8d; font-weight:bold; display:none; }
+        .modal-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); display:none; justify-content:center; align-items:center; z-index:1000; padding:15px; }
+        .modal-content { background:white; width:100%; max-width:500px; border-radius:20px; overflow:hidden; box-shadow:0 15px 40px rgba(0,0,0,0.3); animation:fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+        .modal-header { padding:15px 20px; color:white; text-align:center; }
+        .modal-body { padding:20px; display:flex; flex-direction:column; gap:15px; }
+        .result-box { background:#f8f9fa; border-right:5px solid #2c3e50; padding:15px; border-radius:8px; margin-top:10px; text-align:center; }
+        .dose-value { font-size:1.4rem; color:#c0392b; font-weight:bold; margin-top:5px; line-height:1.7; }
+        .pearl-box { background:#fff3cd; border-right:5px solid #ffc107; padding:12px; border-radius:8px; font-size:0.95rem; color:#856404; line-height:1.5; }
+        .radio-group { display:flex; gap:10px; background:#f1f2f6; padding:8px; border-radius:10px; justify-content:space-around; }
+        .radio-label { display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:bold; font-size:0.95rem; }
+        .btn-close { background:#34495e; color:white; border:none; padding:12px; border-radius:10px; font-weight:bold; cursor:pointer; transition:background 0.2s; }
+        .btn-close:hover { background:#2c3e50; }
+        footer { text-align:center; margin-top:25px; font-size:0.85rem; color:#555; border-top:1px solid #ccc; padding-top:10px; line-height:1.7; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2 class="title">🩺 دليل جرعات الأطفال</h2>
+    <div class="top-inputs">
+        <button class="btn-emergency-weight" id="btnCalcWeight"><span>🧮 حساب الوزن التقديري بالعمر (طوارئ)</span></button>
+        <button class="btn-blood-calculator" id="btnBloodCalc"><span>🩸 حاسبة نقل الدم</span></button>
+        <div class="weight-row"><label for="mainWeight">وزن الطفل الحقيقي (كجم):</label><input type="number" id="mainWeight" placeholder="أدخل الوزن مباشرة أو احسبه بالعمر" min="0.5" step="0.1"></div>
+        <input type="text" id="searchInput" placeholder="🔍 ابحث باسم الدواء تجاري، علمي، بالعربي أو بالإنجليزي...">
+        <button class="btn-favorites-filter" id="btnFavoritesFilter">⭐ عرض المفضلة فقط</button>
+    </div>
+    <div class="drugs-list" id="drugsList"></div>
+    <div class="no-results" id="noResults">❌ لم يتم العثور على أدوية مطابقة للبحث!</div>
+</div>
+<div class="modal-overlay" id="weightModal">
+    <div class="modal-content">
+        <div class="modal-header" style="background-color:#d35400;"><h3>🧮 محرك حساب الوزن التقديري الذكي</h3></div>
+        <div class="modal-body">
+            <div><label>1. اختر الفئة العمرية للطفل:</label><select id="ageCategory" style="margin-top:5px;"><option value="infant">رضيع (أقل من 12 شهر)</option><option value="child1_5">طفل (من 1 إلى 5 سنوات)</option><option value="child5_14">طفل (من 5 إلى 14 سنة)</option></select></div>
+            <div><label id="ageLabel">2. أدخل العمر بالأشهر:</label><input type="number" id="ageValue" placeholder="مثال: 6" min="1" step="0.5" style="margin-top:5px;"></div>
+            <div><label>3. بنية وجسم الطفل (تعديل سريري ذكي):</label><div class="radio-group" style="margin-top:5px;"><label class="radio-label"><input type="radio" name="bodyBuild" value="normal" checked> 🟢 متوسط</label><label class="radio-label"><input type="radio" name="bodyBuild" value="slim"> 🟡 نحيف (-15%)</label><label class="radio-label"><input type="radio" name="bodyBuild" value="chubby"> 🔴 سمين (+15%)</label></div></div>
+            <div class="result-box" id="estWeightResultBox" style="display:none;"><label>الوزن التقديري المقترح للحالة:</label><div class="dose-value" id="estWeightValue">-- كجم</div></div>
+            <button class="btn-emergency-weight" id="btnAcceptWeight" style="background:#27ae60; display:none;">✅ اعتماد وتطبيق هذا الوزن</button>
+            <button class="btn-close" id="btnCloseWeightModal">إغلاق</button>
+        </div>
+    </div>
+</div>
+<div class="modal-overlay" id="bloodModal">
+    <div class="modal-content">
+        <div class="modal-header" style="background-color:#c0392b;"><h3>🩸 حاسبة نقل الدم</h3></div>
+        <div class="modal-body">
+            <div>
+                <label for="bloodWeight">أدخل وزن الطفل بالكيلو:</label>
+                <input type="number" id="bloodWeight" placeholder="مثال: 10" min="0.5" step="0.1" style="margin-top:5px;">
+            </div>
+            <div class="result-box" id="bloodResultBox" style="display:none; border-right-color:#c0392b;">
+                <div class="blood-grid">
+                    <div class="blood-row"><div class="blood-label">PRBC</div><div class="blood-value" id="prbcValue">--</div></div>
+                    <div class="blood-row"><div class="blood-label">Whole Blood</div><div class="blood-value" id="wholeBloodValue">--</div></div>
+                    <div class="blood-row"><div class="blood-label">FFP</div><div class="blood-value" id="ffpValue">--</div></div>
+                    <div class="blood-row"><div class="blood-label">Platelets</div><div class="blood-value" id="plateletsValue">--</div></div>
+                </div>
+            </div>
+            <div class="pearl-box" style="border-right-color:#c0392b;">
+                <strong>ملاحظة:</strong>
+                <p style="margin-top:5px;">تأكد من فصيلة الدم والتطابق قبل النقل. راقب المريض جيدًا خلال أول 15 دقيقة من بدء نقل الدم، وراقب العلامات الحيوية قبل وأثناء النقل. عند ظهور حمى، قشعريرة، طفح، ضيق نفس، ألم صدر أو ألم ظهر: أوقف نقل الدم فورًا وأبلغ الطبيب.</p>
+            </div>
+            <button class="btn-close" id="btnCloseBloodModal">إغلاق</button>
+        </div>
+    </div>
+</div>
+<div class="modal-overlay" id="drugModal">
+    <div class="modal-content">
+        <div class="modal-header" id="modalHeader"><h3 id="modalTradeName">--</h3><span id="modalGenericName" style="font-size:0.95rem; opacity:0.9;">(--)</span></div>
+        <div class="modal-body">
+            <div id="ivAntibioticOptions" style="display:none;"><label>شدة الالتهاب بناءً على الفحص والمخبر (WBC / CRP):</label><div class="radio-group" style="margin-top:5px;"><label class="radio-label"><input type="radio" name="ivSeverity" value="normal" checked> التهاب عادي</label><label class="radio-label"><input type="radio" name="ivSeverity" value="severe"> التهاب قوي</label></div></div>
+            <div id="syrupOptions" style="display:none;"><label for="syrupConcentration">التركيز المتوفر حالياً:</label><select id="syrupConcentration" style="margin-top:5px;"></select></div>
+            <div class="result-box" id="drugResultBox"><label>الجرعة الصافية الموصى بها:</label><div class="dose-value" id="finalDoseValue">--</div></div>
+            <div class="pearl-box"><strong>💡 تنبيه ولؤلؤة عيادية:</strong><p id="modalPearl" style="margin-top:5px;"></p></div>
+            <button class="btn-close" id="btnCloseDrugModal">إغلاق وتأكيد</button>
+        </div>
+    </div>
+</div>
+<script>
+    const allDrugs = [
+        {
+                "tradeName": "Adrenaline / Epinephrine I.V / I.M",
+                "genericName": "Epinephrine",
+                "category": "emergency",
+                "badge": "🚨 طوارئ / إنعاش",
+                "calc": "adrenalineDiluted",
+                "doseMgKg": 0.01,
+                "maxMg": 0.5,
+                "concMgMl": 1,
+                "unitNote": "I.M للحساسية أو I.V/I.O للإنعاش حسب البروتوكول",
+                "clinicalPearl": "للإنعاش/الحساسية حسب البروتوكول. للتخفيف: 1 ml Adrenaline + 9 ml N/S = 10 ml، ثم تعطى كمية الجرعة المطلوبة بالـ cc من المحلول المخفف. راقب النبض والضغط.",
+                "keywords": [
+                        "adrenaline",
+                        "adrenalin",
+                        "epinephrine",
+                        "أدرينالين",
+                        "ادرينالين",
+                        "حساسية",
+                        "انعاش"
+                ]
+        },
+        {
+                "tradeName": "Aminophylline I.V Infusion",
+                "genericName": "Aminophylline",
+                "category": "emergency",
+                "badge": "🫁 كحة / صدر",
+                "calc": "weightMg",
+                "doseMgKg": 5,
+                "maxMg": 250,
+                "clinicalPearl": "موسع شعب قوي لحالات الربو الشديد المقاوم. يخفف ويعطى ببطء شديد مع مراقبة النبض.",
+                "keywords": [
+                        "aminophylline",
+                        "أمينوفيلين",
+                        "ربو",
+                        "صدر"
+                ]
+        },
+        {
+                "tradeName": "Atropine I.V / I.O / I.M",
+                "genericName": "Atropine",
+                "category": "emergency",
+                "badge": "🚨 طوارئ / إنعاش",
+                "calc": "weightMgMl",
+                "doseMgKg": 0.02,
+                "maxMg": 0.5,
+                "concMgMl": 1,
+                "unitNote": "I.V / I.O / I.M",
+                "clinicalPearl": "يستخدم في Bradycardia المصحوبة بأعراض أو أثناء الإنعاش حسب البروتوكول. يمكن تكراره حسب البروتوكول. Max dose: 0.5 mg للجرعة الواحدة.",
+                "keywords": [
+                        "atropine",
+                        "أتروبين",
+                        "اتروبين",
+                        "bradycardia",
+                        "بطء نبض"
+                ]
+        },
+        {
+                "tradeName": "Buscopan I.V",
+                "genericName": "Hyoscine Butylbromide",
+                "category": "emergency",
+                "badge": "🌀 مغص / تقلصات",
+                "calc": "fixed",
+                "fixedText": "<5 سنوات: نصف أمبولة في drip<br>>5 سنوات: أمبولة كاملة في drip",
+                "clinicalPearl": "مضاد تقلصات للمغص. يعطى في drip حسب العمر والحالة، وليس بديلًا عن تقييم أسباب ألم البطن الحاد.",
+                "keywords": [
+                        "buscopan iv",
+                        "hyoscine",
+                        "بسكوبان",
+                        "مغص"
+                ]
+        },
+        {
+                "tradeName": "Calcium Chloride 10% I.V",
+                "genericName": "Calcium Chloride",
+                "category": "emergency",
+                "badge": "🚨 طوارئ / إنعاش",
+                "calc": "weightMg",
+                "doseMgKg": 20,
+                "maxMg": 1000,
+                "clinicalPearl": "يعطى ببطء وتحت مراقبة النبض. تجنب التسرب خارج الوريد لأنه مخرش للأنسجة. Max 1 g.",
+                "keywords": [
+                        "calcium chloride",
+                        "كالسيوم كلورايد",
+                        "كلوريد الكالسيوم"
+                ]
+        },
+        {
+                "tradeName": "Calcium Gluconate 10% I.V",
+                "genericName": "Calcium Gluconate",
+                "category": "emergency",
+                "badge": "🚨 طوارئ / إنعاش",
+                "calc": "weightMg",
+                "doseMgKg": 60,
+                "maxMg": 3000,
+                "clinicalPearl": "يعطى ببطء شديد وتحت مراقبة النبض، وتجنب التسرب خارج الوريد. Max 3 g حسب Harriet Lane.",
+                "keywords": [
+                        "calcium gluconate",
+                        "كالسيوم جلوكونات",
+                        "كالسيوم",
+                        "تشنج"
+                ]
+        },
+        {
+                "tradeName": "Cefotaxime I.V / I.M",
+                "genericName": "Cefotaxime",
+                "category": "antibiotic",
+                "badge": "💉 مضاد وريدي",
+                "calc": "ivAntibiotic",
+                "factor": 50,
+                "severeFactor": 65,
+                "divideBy": 3,
+                "frequency": "TDS",
+                "clinicalPearl": "مضاد وريدي من الجيل الثالث. يحسب حسب شدة الالتهاب ويقسم TDS. يستخدم بحذر شديد في الفشل الكلوي حسب تقييم الطبيب. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "cefotaxime",
+                        "claforan",
+                        "oritaxim",
+                        "سيفوتاكسيم",
+                        "كلافوران"
+                ]
+        },
+        {
+                "tradeName": "Ceftizoxime I.V / I.M",
+                "genericName": "Ceftizoxime",
+                "category": "antibiotic",
+                "badge": "💉 مضاد وريدي",
+                "calc": "ivAntibiotic",
+                "factor": 50,
+                "severeFactor": 65,
+                "divideBy": 2,
+                "frequency": "BD",
+                "clinicalPearl": "مضاد سيفالوسبورين وريدي. يحسب حسب شدة الالتهاب ويقسم BD. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "ceftizoxime",
+                        "cefizox",
+                        "سيفتيزوكسيم",
+                        "سيفيزوكس"
+                ]
+        },
+        {
+                "tradeName": "Ceftriaxone I.V / I.M",
+                "genericName": "Ceftriaxone",
+                "category": "antibiotic",
+                "badge": "💉 مضاد وريدي",
+                "calc": "ivAntibiotic",
+                "factor": 50,
+                "severeFactor": 65,
+                "divideBy": 2,
+                "frequency": "BD",
+                "clinicalPearl": "لا يخلط مع المحاليل المحتوية على كالسيوم. يحسب حسب شدة الالتهاب ويقسم BD. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "ceftriaxone",
+                        "rocephin",
+                        "forcef",
+                        "ciplacef",
+                        "سيفترياكسون",
+                        "روسيفين",
+                        "فورسيف"
+                ]
+        },
+        {
+                "tradeName": "Cefuroxime I.V / I.M",
+                "genericName": "Cefuroxime",
+                "category": "antibiotic",
+                "badge": "💉 مضاد وريدي",
+                "calc": "ivAntibioticFixed",
+                "factor": 80,
+                "divideBy": 3,
+                "frequency": "TDS",
+                "clinicalPearl": "حسب المرجع المحلي: 80 × الوزن ÷ 3 ويعطى TDS. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "cefuroxime iv",
+                        "zinacef",
+                        "zinoxime",
+                        "سيفوروكسيم",
+                        "زيناسيف",
+                        "زينوكسيم"
+                ]
+        },
+        {
+                "tradeName": "Cortigen B6 Pediatric I.V / I.M",
+                "genericName": "Natural adrenal cortical extract + Vit B6",
+                "category": "emergency",
+                "badge": "🚨 طوارئ / مساند",
+                "calc": "fixed",
+                "fixedText": "100 cc drip: ربع أمبولة<br>أقل من 300 cc: نصف أمبولة<br>300 cc أو أكثر: أمبولة كاملة",
+                "clinicalPearl": "يستخدم كمساند في الطوارئ حسب الحالة وبروتوكول المستشفى.",
+                "keywords": [
+                        "cortigen",
+                        "cortigen b6",
+                        "كورتيجين",
+                        "pediatric cortigen"
+                ]
+        },
+        {
+                "tradeName": "Detamol I.M",
+                "genericName": "Paracetamol I.M",
+                "category": "emergency",
+                "badge": "🌡️ حرارة / ألم",
+                "calc": "fixed",
+                "fixedText": "6–12 شهر: ربع أمبولة<br>1–9 سنوات: نصف أمبولة<br>>9 سنوات: أمبولة كاملة",
+                "clinicalPearl": "خافض حرارة/مسكن حقن عضل حسب العمر. راجع الجرعات حسب البروتوكول المحلي.",
+                "keywords": [
+                        "detamol",
+                        "ديتامول",
+                        "باراسيتامول عضل"
+                ]
+        },
+        {
+                "tradeName": "Dexamethasone I.M / I.V",
+                "genericName": "Dexamethasone",
+                "category": "emergency",
+                "badge": "🫁 كحة / كروب",
+                "calc": "dexamethasoneTwo",
+                "maxMg": 16,
+                "clinicalPearl": "في Croup أو الحالات الشديدة حسب التقييم. يعرض التطبيق جرعة منخفضة 0.15 mg/kg وجرعة قصوى 0.6 mg/kg. قد يعطى I.M أو I.V حسب أمر الطبيب.",
+                "keywords": [
+                        "dexamethasone",
+                        "dexa",
+                        "ديكساميثازون",
+                        "كروب",
+                        "croup"
+                ],
+                "lowMgKg": 0.15,
+                "highMgKg": 0.6
+        },
+        {
+                "tradeName": "Dextrose 10% I.V",
+                "genericName": "Glucose 10%",
+                "category": "safe",
+                "badge": "💧 محاليل / سكر",
+                "calc": "mlKg",
+                "clinicalPearl": "لهبوط السكر خاصة حديثي الولادة. الجرعة العملية هنا 2 ml/kg من D10W، يعطى I.V ببطء ثم يعاد قياس السكر ومراقبة الحالة.",
+                "keywords": [
+                        "dextrose 10",
+                        "glucose 10",
+                        "دكستروز",
+                        "جلوكوز",
+                        "هبوط السكر"
+                ],
+                "doseMlKg": 2
+        },
+        {
+                "tradeName": "Diazepam I.V / PR",
+                "genericName": "Diazepam",
+                "category": "emergency",
+                "badge": "⚡ تشنجات",
+                "calc": "diazepamDiluted",
+                "doseMgKg": 0.3,
+                "maxMg": 10,
+                "clinicalPearl": "لإيقاف التشنجات. للتخفيف: اسحب 2 ml Diazepam 10mg/2ml + أضف 8 ml N/S = 10 ml بتركيز 1 mg/ml. يعطى I.V ببطء شديد مع مراقبة التنفس.",
+                "keywords": [
+                        "diazepam",
+                        "valium",
+                        "ديازيبام",
+                        "دياز بام",
+                        "فاليوم",
+                        "تشنج",
+                        "convulsion",
+                        "fits"
+                ]
+        },
+        {
+                "tradeName": "Flagyl I.V",
+                "genericName": "Metronidazole",
+                "category": "emergency",
+                "badge": "🦠 أميبا / لاهوائيات",
+                "calc": "mlPerKg",
+                "mlPerKg": 1.5,
+                "clinicalPearl": "يعطى I.V infusion حسب الحالة. القاعدة العملية في التطبيق: الوزن × 1.5 = ml.",
+                "keywords": [
+                        "flagyl iv",
+                        "metronidazole iv",
+                        "فلاجيل وريدي",
+                        "ميترونيدازول"
+                ]
+        },
+        {
+                "tradeName": "Furosemide / Lasix I.V",
+                "genericName": "Furosemide",
+                "category": "emergency",
+                "badge": "💧 مدر بول",
+                "calc": "mlPerKgMg",
+                "mlPerKg": 0.1,
+                "doseMgKg": 1,
+                "concText": "20mg/2ml",
+                "clinicalPearl": "التركيز 20mg/2ml. السحب = الوزن × 0.1 ml. يعطى I.V ببطء لتقليل خطر التأثير على السمع.",
+                "keywords": [
+                        "furosemide",
+                        "lasix",
+                        "لازكس",
+                        "فيوروسيميد",
+                        "مدر"
+                ]
+        },
+        {
+                "tradeName": "Gentamicin I.V / I.M",
+                "genericName": "Gentamicin",
+                "category": "emergency",
+                "badge": "💉 مضاد حقن",
+                "calc": "weightMg",
+                "doseMgKg": 5,
+                "maxMg": 240,
+                "clinicalPearl": "مضاد أمينوجليكوزيد. الحذر من تأثيره على الكلى والسمع خصوصًا مع الاستخدام المتكرر أو الجفاف.",
+                "keywords": [
+                        "gentamicin",
+                        "garamycin",
+                        "جنتاميسين",
+                        "جارامايسين"
+                ]
+        },
+        {
+                "tradeName": "Hydrocortisone I.V",
+                "genericName": "Hydrocortisone",
+                "category": "emergency",
+                "badge": "🚨 حساسية / ربو",
+                "calc": "weightMg",
+                "doseMgKg": 5,
+                "maxMg": 100,
+                "clinicalPearl": "للحساسية الشديدة/الربو حسب المرجع المحلي. في adrenal crisis قد تختلف الجرعة حسب Harriet Lane. Max: 100 mg.",
+                "keywords": [
+                        "hydrocortisone",
+                        "solucortef",
+                        "هيدروكورتيزون",
+                        "حساسية",
+                        "ربو"
+                ]
+        },
+        {
+                "tradeName": "Meropenem I.V",
+                "genericName": "Meropenem",
+                "category": "antibiotic",
+                "badge": "💉 مضاد وريدي",
+                "calc": "ivAntibiotic",
+                "factor": 50,
+                "severeFactor": 65,
+                "divideBy": 2,
+                "frequency": "BD",
+                "clinicalPearl": "مضاد واسع الطيف للحالات الشديدة وتسمم الدم حسب أمر الطبيب. يحسب حسب شدة الالتهاب ويقسم BD. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "meropenem",
+                        "meronem",
+                        "ميروبينيم",
+                        "ميرونيم"
+                ]
+        },
+        {
+                "tradeName": "Metoclopramide / Plasil I.V",
+                "genericName": "Metoclopramide",
+                "category": "emergency",
+                "badge": "🤢 مضاد تقيؤ",
+                "calc": "weightMg",
+                "doseMgKg": 0.1,
+                "maxMg": 10,
+                "clinicalPearl": "مضاد تقيؤ. يستخدم بحذر شديد في الأطفال بسبب الأعراض الجانبية العصبية Extrapyramidal effects.",
+                "keywords": [
+                        "metoclopramide",
+                        "plasil",
+                        "primperan",
+                        "بلازيل",
+                        "بريمبران",
+                        "ترجيع"
+                ]
+        },
+        {
+                "tradeName": "Neostigmine I.V / I.M",
+                "genericName": "Neostigmine",
+                "category": "emergency",
+                "badge": "🚨 طوارئ / عضلات",
+                "calc": "weightMg",
+                "doseMgKg": 0.04,
+                "maxMg": 2.5,
+                "clinicalPearl": "يعطى حسب الحالة مع مراقبة النبض. غالبًا يحتاج Atropine معه حسب البروتوكول لتجنب بطء النبض.",
+                "keywords": [
+                        "neostigmine",
+                        "نيوستجمين",
+                        "عضلات"
+                ]
+        },
+        {
+                "tradeName": "No-Spa in drip",
+                "genericName": "Drotaverine",
+                "category": "emergency",
+                "badge": "🌀 مغص / تقلصات",
+                "calc": "fixed",
+                "fixedText": "حسب الحالة: نصف أمبولة أو أمبولة في drip",
+                "clinicalPearl": "مضاد تقلصات في drip حسب الحالة. يجب تقييم ألم البطن قبل إعطاء المسكنات/مضادات التقلص.",
+                "keywords": [
+                        "no-spa",
+                        "nospan",
+                        "drotaverine",
+                        "نو سبا",
+                        "دروتافيرين"
+                ]
+        },
+        {
+                "tradeName": "Ondansetron I.V",
+                "genericName": "Ondansetron",
+                "category": "emergency",
+                "badge": "🤢 مضاد تقيؤ",
+                "calc": "weightMgMl",
+                "doseMgKg": 0.15,
+                "maxMg": 4,
+                "concMgMl": 2,
+                "unitNote": "I.V slow / preferably drip",
+                "clinicalPearl": "التركيز 4mg/2ml. يفضل إعطاؤه في دريب I.V drip وببطء، خصوصًا للأطفال. Max dose: 4 mg.",
+                "keywords": [
+                        "ondansetron iv",
+                        "zofran",
+                        "emeset",
+                        "أوندانسيترون",
+                        "زوفران",
+                        "ايميسيت",
+                        "ترجيع"
+                ]
+        },
+        {
+                "tradeName": "Paracetamol I.V Infusion",
+                "genericName": "Paracetamol",
+                "category": "emergency",
+                "badge": "🌡️ حرارة / ألم",
+                "calc": "mlPerKg",
+                "mlPerKg": 1.5,
+                "clinicalPearl": "القاعدة العملية في التطبيق: الوزن × 1.5 = ml I.V infusion. راقب إجمالي جرعات الباراسيتامول اليومية.",
+                "keywords": [
+                        "paracetamol iv",
+                        "paracetamol infusion",
+                        "باراسيتامول وريدي",
+                        "بيرفالجان"
+                ]
+        },
+        {
+                "tradeName": "Phenobarbital I.V",
+                "genericName": "Phenobarbital",
+                "category": "emergency",
+                "badge": "⚡ تشنجات",
+                "calc": "weightMg",
+                "doseMgKg": 18,
+                "maxMg": 1000,
+                "clinicalPearl": "مهم في التشنجات خصوصًا حديثي الولادة. الجرعة هنا 18 mg/kg. يعطى ببطء شديد مع مراقبة التنفس والوعي.",
+                "keywords": [
+                        "phenobarbital",
+                        "phenobarbitone",
+                        "فينوباربيتال",
+                        "تشنج"
+                ]
+        },
+        {
+                "tradeName": "Phenytoin / Epanutin I.V",
+                "genericName": "Phenytoin",
+                "category": "emergency",
+                "badge": "⚡ تشنجات",
+                "calc": "weightMg",
+                "doseMgKg": 15,
+                "maxMg": 1000,
+                "clinicalPearl": "يخفف فقط في Normal Saline ولا يخلط بالجلوكوز لأنه يترسب. يعطى ببطء مع مراقبة النبض والضغط.",
+                "keywords": [
+                        "phenytoin",
+                        "epanutin",
+                        "فنيتوين",
+                        "ايبانوتين",
+                        "تشنج"
+                ]
+        },
+        {
+                "tradeName": "Piriton I.M",
+                "genericName": "Chlorphenamine",
+                "category": "emergency",
+                "badge": "🤧 حساسية",
+                "calc": "weightMgMl",
+                "doseMgKg": 0.1,
+                "maxMg": 10,
+                "concMgMl": 10,
+                "unitNote": "I.M",
+                "clinicalPearl": "مضاد حساسية حقن عضل. قد يسبب نعاسًا، ويستخدم حسب الحالة والحساسية.",
+                "keywords": [
+                        "piriton",
+                        "chlorphenamine",
+                        "chlorpheniramine",
+                        "بيريتون",
+                        "كلورفينيرامين"
+                ]
+        },
+        {
+                "tradeName": "Proton I.V",
+                "genericName": "Omeprazole / Pantoprazole",
+                "category": "emergency",
+                "badge": "🔥 حموضة / معدة",
+                "calc": "proton",
+                "clinicalPearl": "حسب مذكرة د. حنين: يخفف بـ 3cc N/S. أقل من 10 سنوات نصف أمبولة، أكبر من 10 سنوات أمبولة كاملة. يمكن عرض 0.1 × الوزن كإرشاد عملي حسب الحالة.",
+                "keywords": [
+                        "proton",
+                        "omeprazole",
+                        "pantoprazole",
+                        "أوميبرازول",
+                        "بانتوبرازول",
+                        "حموضة"
+                ]
+        },
+        {
+                "tradeName": "Tetanus Antitoxin ATS I.M — ATD",
+                "genericName": "Tetanus Antitoxin",
+                "category": "emergency",
+                "badge": "🚨 طوارئ / جروح",
+                "calc": "fixed",
+                "fixedText": "ATD = After Test Dose<br>أقل من سنة: ربع أمبولة I.M<br>1–3 سنوات: نصف أمبولة I.M<br>أكبر من 3 سنوات: أمبولة كاملة I.M",
+                "clinicalPearl": "يعطى بعد Test Dose حسب بروتوكول المستشفى، مع تقييم الجرح والحاجة للمضاد الحيوي حسب الحالة. ATD: اسأل عن الحساسية/اعمل اختبار حساسية حسب سياسة المستشفى قبل الإعطاء.",
+                "keywords": [
+                        "ats",
+                        "tetanus",
+                        "anti tetanus",
+                        "تيتانوس",
+                        "مصل التيتانوس",
+                        "كزاز"
+                ]
+        },
+        {
+                "tradeName": "Voltaren I.M",
+                "genericName": "Diclofenac Sodium",
+                "category": "emergency",
+                "badge": "🌡️ حرارة / ألم",
+                "calc": "mlPerKg",
+                "mlPerKg": 0.04,
+                "clinicalPearl": "التركيز العملي 75mg/3ml. ليس خيارًا مفضلًا للأطفال. يتجنب مع الجفاف، مشاكل الكلى، قرحة المعدة، الربو الحساس للأسبرين/NSAIDs، نقص الصفائح أو الاشتباه بالضنك/الفيروسات.",
+                "keywords": [
+                        "voltaren",
+                        "diclofenac",
+                        "فولتارين",
+                        "ديكلوفيناك",
+                        "دولفين"
+                ]
+        },
+        {
+                "tradeName": "Dextrose Saline / DNS I.V",
+                "genericName": "Dextrose Saline",
+                "category": "safe",
+                "badge": "💧 محاليل / جفاف",
+                "calc": "mlPerKg",
+                "mlPerKg": 20,
+                "fixedText": "حسب العمر والوزن:<br>3 أيام–3 أشهر: 1/5 D/S<br>>3 أشهر وأقل من 10kg: 1/4 D/S<br>10–35kg: 1/2 D/S<br>>35kg: D/S",
+                "clinicalPearl": "يستخدم حسب خطة السوائل وحالة الطفل. راقب الجفاف، السكر، والأملاح.",
+                "keywords": [
+                        "dns",
+                        "dextrose saline",
+                        "d/s",
+                        "دي ان اس",
+                        "محلول"
+                ]
+        },
+        {
+                "tradeName": "Normal Saline 0.9% I.V",
+                "genericName": "Sodium Chloride 0.9%",
+                "category": "safe",
+                "badge": "💧 محاليل / جفاف",
+                "calc": "mlPerKg",
+                "mlPerKg": 20,
+                "clinicalPearl": "Fluid bolus في الجفاف الشديد أو الصدمة: 20 ml/kg غالبًا خلال ساعة أو حسب الحالة. راقب العلامات الحيوية والتنفس.",
+                "keywords": [
+                        "normal saline",
+                        "ns",
+                        "saline",
+                        "محلول ملحي",
+                        "جفاف"
+                ]
+        },
+        {
+                "tradeName": "Ringer Lactate I.V",
+                "genericName": "Ringer Lactate",
+                "category": "safe",
+                "badge": "💧 محاليل / جفاف",
+                "calc": "mlPerKg",
+                "mlPerKg": 20,
+                "clinicalPearl": "يعطى في الجفاف أو الصدمة حسب تقييم الطبيب. الجرعة الشائعة 20 ml/kg bolus مع مراقبة العلامات الحيوية.",
+                "keywords": [
+                        "ringer",
+                        "ringer lactate",
+                        "ringer's lactate",
+                        "رنقر",
+                        "رينجر",
+                        "محلول"
+                ]
+        },
+        {
+                "tradeName": "Actifed Yellow Syrup",
+                "genericName": "Triprolidine + Pseudoephedrine",
+                "category": "syrup",
+                "badge": "🤧 زكام / حساسية",
+                "calc": "fixed",
+                "fixedText": "أكبر من 12 سنة: 10 ml TDS لمدة 3 أيام",
+                "clinicalPearl": "للزكام والاحتقان. يتجنب للأطفال الصغار إلا حسب تقييم الطبيب.",
+                "keywords": [
+                        "actifed",
+                        "اكتفيد",
+                        "زكام"
+                ]
+        },
+        {
+                "tradeName": "Alarid / Cetirizine Syrup",
+                "genericName": "Cetirizine",
+                "category": "syrup",
+                "badge": "🤧 زكام / حساسية",
+                "calc": "directMlKg",
+                "mlKg": 0.15,
+                "frequency": "OD",
+                "maxMl": 10,
+                "clinicalPearl": "مضاد حساسية. يعطى غالبًا ليلًا لأنه قد يسبب نعاسًا. يمكن أيضًا استخدام الجرعات العمرية حسب المرجع.",
+                "keywords": [
+                        "alarid",
+                        "cetirizine",
+                        "أليريد",
+                        "سيتريزين",
+                        "حساسية"
+                ]
+        },
+        {
+                "tradeName": "Albendazole / Zentel Syrup",
+                "genericName": "Albendazole",
+                "category": "syrup",
+                "badge": "🦠 طفيليات / ديدان",
+                "calc": "fixed",
+                "fixedText": "أكبر من سنتين: 10 ml BD ليوم واحد<br>أو جرعة مفردة حسب نوع الديدان والبروتوكول",
+                "clinicalPearl": "للديدان خصوصًا pinworm. قد تكرر الجرعة بعد أسبوع حسب الحالة، وعلاج الأسرة مهم عند العدوى المتكررة.",
+                "keywords": [
+                        "albendazole",
+                        "zentel",
+                        "البندازول",
+                        "زنتل",
+                        "ديدان"
+                ]
+        },
+        {
+                "tradeName": "All-vent Syrup",
+                "genericName": "Bromhexine + Terbutaline + Guaifenesin + Menthol",
+                "category": "syrup",
+                "badge": "🫁 كحة / صدر",
+                "calc": "fixed",
+                "fixedText": "2–5 سنوات: 2.5 ml TDS<br>6–12 سنة: 5 ml TDS<br>>12 سنة: 10 ml TDS",
+                "clinicalPearl": "موسع ومذيب للبلغم. يتجنب الاستخدام العشوائي عند الرضع، ويقيم الصدر أولًا.",
+                "keywords": [
+                        "allvent",
+                        "all-vent",
+                        "أولفنت",
+                        "كحة",
+                        "صدر"
+                ]
+        },
+        {
+                "tradeName": "Amoxicillin Drops",
+                "genericName": "Amoxicillin",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "100 mg / 1 ml",
+                                "dosePerKg": 30,
+                                "volumeMl": 1,
+                                "concMg": 100,
+                                "divideBy": 3,
+                                "frequency": "TDS"
+                        }
+                ],
+                "clinicalPearl": "قطرات أموكسيسيلين للرضع. قد تسبب إسهالًا؛ في الإسهال قد يفضل Cefixime حسب المرجع المحلي. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "amoxicillin drops",
+                        "g-mox",
+                        "amoxil drops",
+                        "اموكسيسيلين قطرات",
+                        "اموكسيل"
+                ]
+        },
+        {
+                "tradeName": "Amoxicillin Syrup",
+                "genericName": "Amoxicillin",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "125 mg / 5 ml",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 125,
+                                "divideBy": 3,
+                                "frequency": "TDS"
+                        },
+                        {
+                                "text": "250 mg / 5 ml",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 250,
+                                "divideBy": 3,
+                                "frequency": "TDS"
+                        }
+                ],
+                "clinicalPearl": "المعادلة: (30 × الوزن × 5 ÷ التركيز) ÷ 3 = ml TDS. قد يسبب إسهالًا. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "amoxicillin",
+                        "neomox",
+                        "amoxydar",
+                        "g-mox",
+                        "amoxil",
+                        "اموكسيسيلين",
+                        "اموكسيل"
+                ]
+        },
+        {
+                "tradeName": "Apisal Eye Drops",
+                "genericName": "Sodium Chloride Eye Drops",
+                "category": "safe",
+                "badge": "👁️ عين / أذن",
+                "calc": "fixed",
+                "fixedText": "2 drops TDS لمدة 3 أيام",
+                "clinicalPearl": "لقطرات العين في التهيج البسيط حسب المرجع. إذا ألم شديد/إصابة/جسم غريب يحول لاختصاصي.",
+                "keywords": [
+                        "apisal",
+                        "sodium chloride eye",
+                        "ابيسال",
+                        "قطرة عين"
+                ]
+        },
+        {
+                "tradeName": "Ascoril Syrup",
+                "genericName": "Salbutamol + Bromhexine + Guaifenesin",
+                "category": "syrup",
+                "badge": "🫁 كحة / صدر",
+                "calc": "fixed",
+                "fixedText": "2–5 سنوات: 2.5 ml TDS<br>6–12 سنة: 5 ml TDS<br>>12 سنة: 10 ml TDS",
+                "clinicalPearl": "موسع شعب ومذيب بلغم. يفضل بعد تقييم الصدر، وقد يسبب خفقانًا بسبب Salbutamol.",
+                "keywords": [
+                        "ascoril",
+                        "أسكوريل",
+                        "كحة",
+                        "صدر"
+                ]
+        },
+        {
+                "tradeName": "Asthalin Nebulizer",
+                "genericName": "Salbutamol",
+                "category": "emergency",
+                "badge": "🫁 كحة / صدر",
+                "calc": "nebulizerMlKgMax",
+                "mlPerKg": 0.15,
+                "maxMl": 2.5,
+                "clinicalPearl": "تبخيرة للصفير/ضيق النفس. المعادلة 0.15 ml/kg، والحد الأقصى 2.5 ml = أمبول واحد. التخفيف بـ 3cc N/S والأكسجين لمدة 15 دقيقة يكون في الملاحظات حسب الحالة.",
+                "keywords": [
+                        "asthalin",
+                        "salbutamol nebulizer",
+                        "ventolin neb",
+                        "استالين",
+                        "اسثالين",
+                        "تبخيرة",
+                        "dolin",
+                        "دولين",
+                        "salbutamol neb"
+                ],
+                "doseMlKg": 0.15
+        },
+        {
+                "tradeName": "Dolin Nebulizer",
+                "genericName": "Salbutamol / Albuterol",
+                "category": "emergency",
+                "badge": "🫁 كحة / صدر",
+                "calc": "nebulizerMlKgMax",
+                "mlPerKg": 0.15,
+                "maxMl": 2.5,
+                "clinicalPearl": "تبخيرة للصفير/ضيق النفس. المعادلة 0.15 ml/kg، والحد الأقصى 2.5 ml = أمبول واحد. التخفيف بـ 3cc N/S والأكسجين لمدة 15 دقيقة يكون في الملاحظات حسب الحالة.",
+                "keywords": [
+                        "dolin",
+                        "دولين",
+                        "salbutamol",
+                        "albuterol",
+                        "تبخيرة",
+                        "صفير",
+                        "asthma"
+                ],
+                "doseMlKg": 0.15
+        },
+        {
+                "tradeName": "Augmentin Drops",
+                "genericName": "Amoxicillin + Clavulanic Acid",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "directMlKg",
+                "mlKg": 0.1,
+                "frequency": "TDS",
+                "clinicalPearl": "قطرات أوجمنتين للرضع. في ملزمة د. حنين: وزن 6kg = 0.6 ml. قد يزيد الإسهال؛ في الإسهال قد يفضل Cefixime حسب المرجع. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "augmentin drops",
+                        "augmen drops",
+                        "neoclav drops",
+                        "اوجمنتين قطرات"
+                ]
+        },
+        {
+                "tradeName": "Augmentin Syrup",
+                "genericName": "Amoxicillin + Clavulanic Acid",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "156 mg / 5 ml (عمر 1–3 سنوات)",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 156,
+                                "divideBy": 3,
+                                "frequency": "TDS"
+                        },
+                        {
+                                "text": "228 mg / 5 ml (عمر 3–5 سنوات)",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 228,
+                                "divideBy": 2,
+                                "frequency": "BD"
+                        },
+                        {
+                                "text": "312 mg / 5 ml (عمر 5–10 سنوات)",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 312,
+                                "divideBy": 3,
+                                "frequency": "TDS"
+                        },
+                        {
+                                "text": "457 mg / 5 ml (عمر 10–12 سنة)",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 457,
+                                "divideBy": 2,
+                                "frequency": "BD"
+                        }
+                ],
+                "clinicalPearl": "حسب الاتفاق: 156 و312 = TDS، و228 و457 = BD. قد يزيد الإسهال؛ في حالات الإسهال قد يفضل Cefixime حسب المرجع. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "augmentin",
+                        "augmen",
+                        "klamox",
+                        "klamoks",
+                        "neoclav",
+                        "amoxicillin clavulanic",
+                        "أوجمنتين",
+                        "أوجمينتين",
+                        "كلاموكس",
+                        "نيوكلاف"
+                ]
+        },
+        {
+                "tradeName": "Azithromycin Syrup",
+                "genericName": "Azithromycin",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "100 mg / 5 ml",
+                                "dosePerKg": 10,
+                                "volumeMl": 5,
+                                "concMg": 100,
+                                "divideBy": 1,
+                                "frequency": "OD"
+                        },
+                        {
+                                "text": "200 mg / 5 ml",
+                                "dosePerKg": 10,
+                                "volumeMl": 5,
+                                "concMg": 200,
+                                "divideBy": 1,
+                                "frequency": "OD"
+                        }
+                ],
+                "clinicalPearl": "يعطى OD غالبًا لمدة 5 أيام حسب المرجع. يفضل قبل الأكل بساعة أو بعده بساعتين. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "azithromycin",
+                        "zithromax",
+                        "zithrokan",
+                        "azrotek",
+                        "زيثرومكس",
+                        "ازيثرومايسين"
+                ]
+        },
+        {
+                "tradeName": "Bactrim / Septrin Syrup",
+                "genericName": "Co-trimoxazole",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "40 mg / 5 ml",
+                                "dosePerKg": 8,
+                                "volumeMl": 5,
+                                "concMg": 40,
+                                "divideBy": 2,
+                                "frequency": "BD"
+                        },
+                        {
+                                "text": "40 mg / 5 ml",
+                                "dosePerKg": 8,
+                                "volumeMl": 5,
+                                "concMg": 40,
+                                "divideBy": 2,
+                                "frequency": "BD"
+                        }
+                ],
+                "clinicalPearl": "الحساب يكون على TMP فقط. لا يعطى أقل من 6 أشهر حسب المرجع. ينصح بالسوائل، ولا يعطى مع Uricol في UTI حسب الملزمة. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "bactrim",
+                        "septrin",
+                        "co-trimoxazole",
+                        "باكتريم",
+                        "سبترين",
+                        "tmp"
+                ]
+        },
+        {
+                "tradeName": "Bonnisan Syrup",
+                "genericName": "Herbal Dill Oil",
+                "category": "syrup",
+                "badge": "🌀 مغص / غازات",
+                "calc": "fixed",
+                "fixedText": "1 يوم–6 أشهر: 2.5 ml TDS<br>6 أشهر–5 سنوات: 5 ml TDS<br>5–10 سنوات: 10 ml TDS",
+                "clinicalPearl": "للمغص والانتفاخ عند الرضع والأطفال حسب المرجع.",
+                "keywords": [
+                        "bonnisan",
+                        "بونيسان",
+                        "مغص",
+                        "غازات"
+                ]
+        },
+        {
+                "tradeName": "Busconil Drops",
+                "genericName": "Hyoscyamine",
+                "category": "syrup",
+                "badge": "🌀 مغص / غازات",
+                "calc": "fixed",
+                "fixedText": "2.5–3.5kg: 3–4 drops OD<br>5–7kg: 6–7 drops OD<br>8–10kg: 8–10 drops OD<br>1–8 سنوات: 20 drops OD",
+                "clinicalPearl": "للمغص والتقلصات حسب المرجع. راقب الجفاف وألم البطن المستمر.",
+                "keywords": [
+                        "busconil",
+                        "hyoscyamine",
+                        "بسكونيل",
+                        "مغص"
+                ]
+        },
+        {
+                "tradeName": "Buscopan Syrup",
+                "genericName": "Hyoscine Butylbromide",
+                "category": "syrup",
+                "badge": "🌀 مغص / تقلصات",
+                "calc": "buscopanHaneen",
+                "clinicalPearl": "مضاد تقلصات. حسب مذكرة د. حنين: (0.5 × الوزن ÷ 3) ml TDS لمدة 3 أيام. يجب تقييم أسباب ألم البطن الحاد قبل إعطائه.",
+                "keywords": [
+                        "buscopan syrup",
+                        "hyoscine syrup",
+                        "بسكوبان شراب"
+                ]
+        },
+        {
+                "tradeName": "Catafly Syrup",
+                "genericName": "Diclofenac Potassium",
+                "category": "syrup",
+                "badge": "🌡️ حرارة / ألم",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "1.5 mg / 1 ml",
+                                "dosePerKg": 1,
+                                "volumeMl": 1,
+                                "concMg": 1.5,
+                                "divideBy": 1,
+                                "frequency": "PRN"
+                        }
+                ],
+                "clinicalPearl": "مسكن/خافض حرارة. يتجنب مع الجفاف، مشاكل الكلى، الربو الحساس للـNSAIDs، ونقص الصفائح أو الاشتباه بالضنك.",
+                "keywords": [
+                        "catafly",
+                        "diclofenac",
+                        "كاتافلاي",
+                        "ديكلوفيناك"
+                ]
+        },
+        {
+                "tradeName": "Cefacure / Cefadroxil Syrup",
+                "genericName": "Cefadroxil",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "250 mg / 5 ml",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 250,
+                                "divideBy": 2,
+                                "frequency": "BD"
+                        }
+                ],
+                "clinicalPearl": "مضاد حيوي شراب. يحسب: (30 × الوزن × 5 ÷ 250) ÷ 2 = ml BD. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "cefacure",
+                        "cefadroxil",
+                        "سيفاكير",
+                        "سيفادروكسيل"
+                ]
+        },
+        {
+                "tradeName": "Cefacure Oral Drops",
+                "genericName": "Cefadroxil",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "100 mg / 1 ml",
+                                "dosePerKg": 30,
+                                "volumeMl": 1,
+                                "concMg": 100,
+                                "divideBy": 2,
+                                "frequency": "BD"
+                        }
+                ],
+                "clinicalPearl": "قطرات Cefadroxil. تحسب بالمل مباشرة وتقسم BD. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "cefacure drops",
+                        "cefadroxil drops",
+                        "سيفاكير قطرات"
+                ]
+        },
+        {
+                "tradeName": "Cefixime Syrup",
+                "genericName": "Cefixime",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "100 mg / 5 ml",
+                                "dosePerKg": 8,
+                                "volumeMl": 5,
+                                "concMg": 100,
+                                "divideBy": 1,
+                                "frequency": "OD"
+                        }
+                ],
+                "clinicalPearl": "مفيد في GE/UTI/Bacteria in stool حسب المرجع. يعطى OD. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "cefixime",
+                        "cefix",
+                        "سيفيكسيم",
+                        "سيفكس"
+                ]
+        },
+        {
+                "tradeName": "Cefuroxime Syrup",
+                "genericName": "Cefuroxime Axetil",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "125 mg / 5 ml",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 125,
+                                "divideBy": 2,
+                                "frequency": "BD"
+                        },
+                        {
+                                "text": "250 mg / 5 ml",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 250,
+                                "divideBy": 2,
+                                "frequency": "BD"
+                        }
+                ],
+                "clinicalPearl": "مضاد لالتهابات الصدر/الأذن/اللوز حسب المرجع. يفضل بعد الطعام لتقليل اضطراب المعدة. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "cefuroxime syrup",
+                        "zinnat",
+                        "zinaxil",
+                        "zednad",
+                        "ceftin",
+                        "سيفوروكسيم",
+                        "زينات"
+                ]
+        },
+        {
+                "tradeName": "Ciplox Ear Drops",
+                "genericName": "Ciprofloxacin",
+                "category": "safe",
+                "badge": "👁️ عين / أذن",
+                "calc": "fixed",
+                "fixedText": "2 drops BID لمدة 3 أيام",
+                "clinicalPearl": "قطرة أذن. إذا كان هناك خروج دم من الأذن أو ألم شديد/حمى، لا تستخدم قطرات عشوائيًا وحول ENT.",
+                "keywords": [
+                        "ciplox",
+                        "ciprofloxacin ear",
+                        "سيبلوكس",
+                        "قطرة اذن"
+                ]
+        },
+        {
+                "tradeName": "ColicEZ Drops",
+                "genericName": "Simethicone",
+                "category": "safe",
+                "badge": "🌀 مغص / غازات",
+                "calc": "fixed",
+                "fixedText": "أقل من 3 أشهر: 0.5 ml TDS<br>3–6 أشهر: 0.75 ml TDS<br>>6 أشهر: 1 ml TDS",
+                "clinicalPearl": "مضاد غازات بعد الرضاعة أو الأكل.",
+                "keywords": [
+                        "colicez",
+                        "colic ez",
+                        "simethicone",
+                        "كوليك ايز",
+                        "غازات"
+                ]
+        },
+        {
+                "tradeName": "Debridat Syrup",
+                "genericName": "Trimebutine",
+                "category": "syrup",
+                "badge": "🌀 مغص / غازات",
+                "calc": "fixed",
+                "fixedText": "<5kg: 2.5 ml BD<br>5–10kg: 2.5 ml TDS<br>>10kg: 5 ml TDS",
+                "clinicalPearl": "منظم لحركة الأمعاء ومضاد للمغص.",
+                "keywords": [
+                        "debridat",
+                        "trimebutine",
+                        "ديبريدات",
+                        "مغص"
+                ]
+        },
+        {
+                "tradeName": "Dentinox Drops",
+                "genericName": "Simethicone + Dill Oil",
+                "category": "safe",
+                "badge": "🌀 مغص / غازات",
+                "calc": "fixed",
+                "fixedText": "2.5 ml مع أو بعد كل رضعة",
+                "clinicalPearl": "للمغص والغازات عند الرضع.",
+                "keywords": [
+                        "dentinox",
+                        "دنتينوكس",
+                        "مغص"
+                ]
+        },
+        {
+                "tradeName": "Dexona Eye Drops",
+                "genericName": "Dexamethasone + Neomycin",
+                "category": "safe",
+                "badge": "👁️ عين / أذن",
+                "calc": "fixed",
+                "fixedText": "1–2 drops × 3–4 مرات يوميًا لمدة 3 أيام",
+                "clinicalPearl": "للتهيج/الحساسية حسب المرجع. إذا إصابة أو جسم غريب أو ألم شديد يحول لاختصاصي.",
+                "keywords": [
+                        "dexona eye",
+                        "ديكسونا",
+                        "قطرة عين"
+                ]
+        },
+        {
+                "tradeName": "Digestin Syrup",
+                "genericName": "Pepsin + Papain",
+                "category": "syrup",
+                "badge": "🔥 حموضة / معدة",
+                "calc": "fixed",
+                "fixedText": "<1 سنة: 2.5 ml TDS<br>1–5 سنوات: 5 ml TDS<br>6–12 سنة: 10 ml TDS",
+                "clinicalPearl": "للهضم وفقدان الشهية المرتبط بعسر الهضم حسب المرجع.",
+                "keywords": [
+                        "digestin",
+                        "ديجستين",
+                        "هضم",
+                        "شهية"
+                ]
+        },
+        {
+                "tradeName": "Dimetapp Syrup",
+                "genericName": "Brompheniramine + Phenylephrine",
+                "category": "syrup",
+                "badge": "🤧 زكام / حساسية",
+                "calc": "fixed",
+                "fixedText": "لا يفضل أقل من سنتين<br>2–5 سنوات: 2.5 ml TDS<br>6–12 سنة: 5 ml TDS",
+                "clinicalPearl": "للزكام والاحتقان. يمنع عشوائيًا في الرضع والأطفال الصغار.",
+                "keywords": [
+                        "dimetapp",
+                        "دايمتاب",
+                        "ديميتيب",
+                        "زكام"
+                ]
+        },
+        {
+                "tradeName": "Domperidone / Motinorm Syrup",
+                "genericName": "Domperidone",
+                "category": "syrup",
+                "badge": "🤢 مضاد تقيؤ",
+                "calc": "directFormula",
+                "formula": "motinorm",
+                "clinicalPearl": "مضاد تقيؤ ومنظم لحركة المعدة. المعادلة: 0.5 × الوزن ÷ 3 = ml TDS. يعطى قبل الأكل بنصف ساعة.",
+                "keywords": [
+                        "domperidone",
+                        "motinorm",
+                        "motilium",
+                        "dompy",
+                        "domolin",
+                        "موتينورم",
+                        "موتيليوم",
+                        "دومبي",
+                        "ترجيع"
+                ]
+        },
+        {
+                "tradeName": "Dyrade-M Syrup",
+                "genericName": "Metronidazole combination",
+                "category": "syrup",
+                "badge": "🦠 طفيليات / ديدان",
+                "calc": "metronidazoleComboSyrup",
+                "clinicalPearl": "للأميبا/الجيارديا حسب تقييم الطبيب. المعادلة المعتمدة: 30 × الوزن × 5 ÷ التركيز ÷ 3 = ml TDS، والمدة 14 يوم حسب ما اتفقنا.",
+                "keywords": [
+                        "dyrade-m",
+                        "dyrade",
+                        "دايراد",
+                        "اميبا",
+                        "جيارديا"
+                ],
+                "doseMgKg": 30,
+                "durationDays": "14 يوم",
+                "concentrations": [
+                        {
+                                "text": "100 mg / 5 ml",
+                                "concMg": 100,
+                                "volumeMl": 5
+                        },
+                        {
+                                "text": "200 mg / 5 ml",
+                                "concMg": 200,
+                                "volumeMl": 5
+                        }
+                ]
+        },
+        {
+                "tradeName": "Eiron Drops",
+                "genericName": "Iron",
+                "category": "safe",
+                "badge": "🟢 مكملات / أنيميا",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "50 mg / 5 ml",
+                                "dosePerKg": 6,
+                                "volumeMl": 5,
+                                "concMg": 50,
+                                "divideBy": 1,
+                                "frequency": "OD"
+                        }
+                ],
+                "clinicalPearl": "يعطى للأنيميا حسب التقييم. يفضل مع عصير ليمون، ويوقف مؤقتًا في الحمى أو الإسهال حسب الملزمة.",
+                "keywords": [
+                        "eiron drops",
+                        "iron drops",
+                        "حديد قطرات",
+                        "ايرون"
+                ]
+        },
+        {
+                "tradeName": "Eiron / Irovit Syrup",
+                "genericName": "Iron",
+                "category": "safe",
+                "badge": "🟢 مكملات / أنيميا",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "50 mg / 5 ml",
+                                "dosePerKg": 6,
+                                "volumeMl": 5,
+                                "concMg": 50,
+                                "divideBy": 1,
+                                "frequency": "OD"
+                        }
+                ],
+                "clinicalPearl": "شراب حديد للأنيميا. يعطى لمدة شهر ثم يعاد الفحص حسب الملزمة. يفضل مع عصير ليمون.",
+                "keywords": [
+                        "eiron",
+                        "irovit",
+                        "iron syrup",
+                        "ايرون",
+                        "ايروفيت",
+                        "حديد"
+                ]
+        },
+        {
+                "tradeName": "Elkof Syrup",
+                "genericName": "Expectorant combination",
+                "category": "syrup",
+                "badge": "🫁 كحة / صدر",
+                "calc": "fixed",
+                "fixedText": "2–5 سنوات: 2.5 ml TDS<br>6–12 سنة: 5 ml TDS<br>>12 سنة: 10 ml TDS",
+                "clinicalPearl": "للكحة المنتجة/البلغم حسب المرجع، بعد تقييم الصدر.",
+                "keywords": [
+                        "elkof",
+                        "الكوف",
+                        "كحة",
+                        "بلغم"
+                ]
+        },
+        {
+                "tradeName": "Erythrocin Syrup",
+                "genericName": "Erythromycin",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "125 mg / 5 ml",
+                                "dosePerKg": 40,
+                                "volumeMl": 5,
+                                "concMg": 125,
+                                "divideBy": 4,
+                                "frequency": "QDS"
+                        },
+                        {
+                                "text": "250 mg / 5 ml",
+                                "dosePerKg": 40,
+                                "volumeMl": 5,
+                                "concMg": 250,
+                                "divideBy": 4,
+                                "frequency": "QDS"
+                        }
+                ],
+                "clinicalPearl": "بديل في حساسية البنسلين حسب الحالة. قد يسبب اضطراب معدة.",
+                "keywords": [
+                        "erythrocin",
+                        "erythromycin",
+                        "اريثروسين",
+                        "اريثرومايسين"
+                ]
+        },
+        {
+                "tradeName": "Exylin Syrup",
+                "genericName": "Diphenhydramine + Ammonium Chloride",
+                "category": "syrup",
+                "badge": "🫁 كحة / صدر",
+                "calc": "fixed",
+                "fixedText": "1–5 سنوات: 2.5 ml TDS<br>>5 سنوات: 5 ml TDS",
+                "clinicalPearl": "للكحة وقد يسبب النعاس. يستخدم بحذر في الأطفال الصغار.",
+                "keywords": [
+                        "exylin",
+                        "اكسيلين",
+                        "كحة"
+                ]
+        },
+        {
+                "tradeName": "Fenostal Drops",
+                "genericName": "Dimethindene Maleate",
+                "category": "syrup",
+                "badge": "🤧 زكام / حساسية",
+                "calc": "fixed",
+                "fixedText": "1–12 شهر: 5–10 drops TDS<br>1–3 سنوات: 10–15 drops TDS<br>3–12 سنة: 15–20 drops TDS",
+                "clinicalPearl": "للزكام المصحوب بحساسية. قد يسبب نعاسًا.",
+                "keywords": [
+                        "fenostal drops",
+                        "فينوستال قطرات",
+                        "زكام",
+                        "حساسية"
+                ]
+        },
+        {
+                "tradeName": "Fenostal Syrup",
+                "genericName": "Dimethindene Maleate",
+                "category": "syrup",
+                "badge": "🤧 زكام / حساسية",
+                "calc": "fixed",
+                "fixedText": "1–12 شهر: 2.5–5 ml TDS<br>1–3 سنوات: 5–7.5 ml TDS<br>3–12 سنة: 7.5–10 ml TDS",
+                "clinicalPearl": "للزكام والحساسية، وقد يسبب نعاسًا.",
+                "keywords": [
+                        "fenostal syrup",
+                        "فينوستال شراب",
+                        "زكام"
+                ]
+        },
+        {
+                "tradeName": "Flagyl / Metronidazole Syrup",
+                "genericName": "Metronidazole",
+                "category": "syrup",
+                "badge": "🦠 أميبا / جيارديا",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "125 mg / 5 ml",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 125,
+                                "divideBy": 3,
+                                "frequency": "TDS"
+                        },
+                        {
+                                "text": "200 mg / 5 ml",
+                                "dosePerKg": 30,
+                                "volumeMl": 5,
+                                "concMg": 200,
+                                "divideBy": 3,
+                                "frequency": "TDS"
+                        }
+                ],
+                "clinicalPearl": "للأميبا/الجيارديا حسب تقييم الطبيب. Active غالبًا 7–10 أيام، Cystic قد تصل 14 يوم. الجرعة قد تختلف حسب التشخيص. ATD: قبل إعطاء المضاد يجب سؤال/اختبار الحساسية حسب سياسة المستشفى.",
+                "keywords": [
+                        "flagyl",
+                        "metronidazole",
+                        "trazole",
+                        "فلاجيل",
+                        "ميترونيدازول",
+                        "اميبا",
+                        "جيارديا"
+                ]
+        },
+        {
+                "tradeName": "Fluconazole Syrup",
+                "genericName": "Fluconazole",
+                "category": "syrup",
+                "badge": "🦠 فطريات",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "50 mg / 5 ml",
+                                "dosePerKg": 6,
+                                "volumeMl": 5,
+                                "concMg": 50,
+                                "divideBy": 1,
+                                "frequency": "OD"
+                        }
+                ],
+                "clinicalPearl": "مضاد فطريات. الجرعة والمدة حسب مكان وشدة الفطريات.",
+                "keywords": [
+                        "fluconazole",
+                        "diflucan",
+                        "فلوكونازول",
+                        "فطريات"
+                ]
+        },
+        {
+                "tradeName": "Fucidin Syrup",
+                "genericName": "Fusidic Acid",
+                "category": "syrup",
+                "badge": "💊 مضاد حيوي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "250 mg / 5 ml",
+                                "dosePerKg": 20,
+                                "volumeMl": 5,
+                                "concMg": 250,
+                                "divideBy": 3,
+                                "frequency": "TDS"
+                        }
+                ],
+                "clinicalPearl": "مضاد لعدوى الجلد والأنسجة حسب التقييم.",
+                "keywords": [
+                        "fucidin syrup",
+                        "fusidic acid",
+                        "فوسيدين شراب"
+                ]
+        },
+        {
+                "tradeName": "Furacin Syrup",
+                "genericName": "Nitrofurantoin",
+                "category": "syrup",
+                "badge": "💊 مضاد بولي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "25 mg / 5 ml",
+                                "dosePerKg": 5,
+                                "volumeMl": 5,
+                                "concMg": 25,
+                                "divideBy": 4,
+                                "frequency": "QDS"
+                        }
+                ],
+                "clinicalPearl": "لالتهابات المسالك البولية. يفضل مع الطعام/الحليب لتقليل اضطراب المعدة.",
+                "keywords": [
+                        "furacin",
+                        "nitrofurantoin",
+                        "فوراسين",
+                        "مسالك"
+                ]
+        },
+        {
+                "tradeName": "Gaviscon / Gavislon Syrup",
+                "genericName": "Sodium Alginate",
+                "category": "safe",
+                "badge": "🔥 حموضة / معدة",
+                "calc": "fixed",
+                "fixedText": "5 ml TDS بعد الأكل",
+                "clinicalPearl": "للحموضة/الارتجاع. في مرجع حنين: يعطى لأكبر من 6 سنوات غالبًا.",
+                "keywords": [
+                        "gaviscon",
+                        "gavislon",
+                        "جافيسكون",
+                        "حموضة"
+                ]
+        },
+        {
+                "tradeName": "Glycerin Suppository",
+                "genericName": "Glycerin",
+                "category": "safe",
+                "badge": "🚽 إمساك",
+                "calc": "fixed",
+                "fixedText": "تحميلة واحدة PRN",
+                "clinicalPearl": "للإمساك عند الحاجة، مع زيادة السوائل والغذاء المناسب.",
+                "keywords": [
+                        "glycerin",
+                        "جلسرين",
+                        "امساك",
+                        "تحميلة"
+                ]
+        },
+        {
+                "tradeName": "Guava / Mini Guava",
+                "genericName": "Natural cough syrup/drops",
+                "category": "syrup",
+                "badge": "🫁 كحة / صدر",
+                "calc": "fixed",
+                "fixedText": "Mini Guava drops أقل من سنة: 5–10 drops TDS<br>Guava syrup 2–5 سنوات: 2.5 ml TDS<br>6–12 سنة: 5 ml TDS<br>>12 سنة: 10 ml TDS",
+                "clinicalPearl": "للكحة الجافة غالبًا حسب المرجع. راقب الصدر والحرارة وصعوبة التنفس.",
+                "keywords": [
+                        "guava",
+                        "mini guava",
+                        "جوافة",
+                        "ميني جوافة",
+                        "كحة"
+                ]
+        },
+        {
+                "tradeName": "Ibuprofen / Profen Syrup",
+                "genericName": "Ibuprofen",
+                "category": "syrup",
+                "badge": "🌡️ حرارة / ألم",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "100 mg / 5 ml",
+                                "dosePerKg": 10,
+                                "volumeMl": 5,
+                                "concMg": 100,
+                                "divideBy": 1,
+                                "frequency": "PRN"
+                        }
+                ],
+                "clinicalPearl": "ممنوع أقل من 6 أشهر. يتجنب مع الجفاف، الترجيع الشديد، مشاكل الكلى، قرحة المعدة أو الربو الحساس للـNSAIDs. يعطى بعد الأكل.",
+                "keywords": [
+                        "ibuprofen",
+                        "brufen",
+                        "profen",
+                        "profinal",
+                        "بروفين",
+                        "بروفنال",
+                        "ايبوبروفين"
+                ]
+        },
+        {
+                "tradeName": "Ketotifen / Zaditen Syrup",
+                "genericName": "Ketotifen",
+                "category": "syrup",
+                "badge": "🤧 زكام / حساسية",
+                "calc": "fixed",
+                "fixedText": "أقل من 3 سنوات: 2.5 ml BD<br>أكبر من 3 سنوات: 5 ml BD",
+                "clinicalPearl": "وقائي للحساسية الصدرية/الأنفية. قد يسبب نعاسًا.",
+                "keywords": [
+                        "ketotifen",
+                        "zaditen",
+                        "كيتوتيفين",
+                        "زاديتين"
+                ]
+        },
+        {
+                "tradeName": "Lactulose / Duphlac Syrup",
+                "genericName": "Lactulose",
+                "category": "safe",
+                "badge": "🚽 إمساك",
+                "calc": "fixed",
+                "fixedText": ">1 سنة: 2.5 ml BD لمدة 2–3 أيام<br>1–6 سنوات: 5 ml BD<br>7–14 سنة: 10 ml BD",
+                "clinicalPearl": "للإمساك. شجع السوائل والألياف حسب العمر.",
+                "keywords": [
+                        "lactulose",
+                        "duphlac",
+                        "لاكتولوز",
+                        "دوفلاك",
+                        "امساك"
+                ]
+        },
+        {
+                "tradeName": "Liv-52 Syrup",
+                "genericName": "Herbal liver support",
+                "category": "safe",
+                "badge": "🟢 مكملات / كبد",
+                "calc": "fixed",
+                "fixedText": "2–5 سنوات: 2.5 ml BD لمدة أسبوعين<br>5–10 سنوات: 5 ml BD<br>>10 سنوات: 10 ml BD",
+                "clinicalPearl": "مذكور كمساند في Hepatitis A حسب الملزمة، وليس بديلًا عن المتابعة والفحوص.",
+                "keywords": [
+                        "liv-52",
+                        "liv52",
+                        "ليف 52",
+                        "كبد"
+                ]
+        },
+        {
+                "tradeName": "Mebendazole / Vermox Syrup",
+                "genericName": "Mebendazole",
+                "category": "syrup",
+                "badge": "🦠 طفيليات / ديدان",
+                "calc": "fixed",
+                "fixedText": "حسب المرجع: <2 سنوات 5 ml BD لمدة 3 أيام<br>وقد تختلف الجرعة حسب نوع الديدان",
+                "clinicalPearl": "للديدان، مع تقليم الأظافر وغسل اليدين وعلاج أفراد الأسرة عند الحاجة.",
+                "keywords": [
+                        "mebendazole",
+                        "vermox",
+                        "فيرموكس",
+                        "ديدان"
+                ]
+        },
+        {
+                "tradeName": "Mucogel / Maalox / Alkacid",
+                "genericName": "Aluminum Hydroxide",
+                "category": "safe",
+                "badge": "🔥 حموضة / معدة",
+                "calc": "fixed",
+                "fixedText": "أقل من 10 سنوات: 5 ml TDS<br>أكبر من 10 سنوات: 10–15 ml TDS",
+                "clinicalPearl": "للحموضة/التهاب المعدة. تجنب الفلفل والدهون حسب نصائح الملزمة.",
+                "keywords": [
+                        "mucogel",
+                        "maalox",
+                        "alkacid",
+                        "موكوجيل",
+                        "مالوكس",
+                        "الكاسيد",
+                        "حموضة"
+                ]
+        },
+        {
+                "tradeName": "Mucosolvan Syrup",
+                "genericName": "Ambroxol",
+                "category": "syrup",
+                "badge": "🫁 كحة / صدر",
+                "calc": "fixed",
+                "fixedText": "<2 سنوات: 2.5 ml BD<br>2–5 سنوات: 2.5 ml TDS<br>>5 سنوات: 5 ml BD",
+                "clinicalPearl": "مذيب بلغم. يفضل مع سوائل كافية وتقييم الصدر.",
+                "keywords": [
+                        "mucosolvan",
+                        "ambroxol",
+                        "موكوسولفان",
+                        "بلغم"
+                ]
+        },
+        {
+                "tradeName": "Nalidixic Acid / Negram Syrup",
+                "genericName": "Nalidixic Acid",
+                "category": "syrup",
+                "badge": "💊 مضاد بولي",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "250 mg / 5 ml",
+                                "dosePerKg": 55,
+                                "volumeMl": 5,
+                                "concMg": 250,
+                                "divideBy": 4,
+                                "frequency": "QDS"
+                        }
+                ],
+                "clinicalPearl": "لعدوى بولية/دوسنتاريا حسب التقييم. يتجنب أقل من 3 أشهر.",
+                "keywords": [
+                        "nalidixic",
+                        "negram",
+                        "نيجرام",
+                        "مسالك"
+                ]
+        },
+        {
+                "tradeName": "Nasonex Nasal Spray",
+                "genericName": "Mometasone",
+                "category": "safe",
+                "badge": "🤧 زكام / حساسية",
+                "calc": "fixed",
+                "fixedText": "بخة واحدة في كل فتحة أنف OD",
+                "clinicalPearl": "لحساسية الأنف المزمنة/اللحمية حسب التقييم. يحتاج استخدام منتظم وليس إسعافيًا غالبًا.",
+                "keywords": [
+                        "nasonex",
+                        "mometasone",
+                        "نازونيكس",
+                        "بخاخ"
+                ]
+        },
+        {
+                "tradeName": "Nice Baby / Baby Care Cream",
+                "genericName": "Napkin dermatitis cream",
+                "category": "safe",
+                "badge": "🧴 جلد / طفح",
+                "calc": "fixed",
+                "fixedText": "يدهن 1 مرة BD لمدة أسبوع",
+                "clinicalPearl": "لطفح الحفاظ. تهوية المنطقة، تجنب الصابون، والحفاظ على الجفاف مهم جدًا.",
+                "keywords": [
+                        "nice baby",
+                        "baby care",
+                        "نايس بيبي",
+                        "بيبي كير",
+                        "حفاظ"
+                ]
+        },
+        {
+                "tradeName": "Ondansetron Syrup",
+                "genericName": "Ondansetron",
+                "category": "syrup",
+                "badge": "🤢 مضاد تقيؤ",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "4 mg / 5 ml",
+                                "dosePerKg": 0.15,
+                                "volumeMl": 5,
+                                "concMg": 4,
+                                "divideBy": 1,
+                                "frequency": "جرعة"
+                        }
+                ],
+                "maxMl": 5,
+                "clinicalPearl": "يعطى قبل الأكل بساعة. يفضل جرعة واحدة ثم تقييم الترجيع وحالة الجفاف. Max: 5 ml لأن 5 ml = 4 mg.",
+                "keywords": [
+                        "ondansetron syrup",
+                        "zofran syrup",
+                        "emeset syrup",
+                        "onset",
+                        "أوندانسيترون",
+                        "زوفران",
+                        "ايميسيت",
+                        "ترجيع"
+                ]
+        },
+        {
+                "tradeName": "ORS Packet",
+                "genericName": "Oral Rehydration Salts",
+                "category": "safe",
+                "badge": "💧 محاليل / جفاف",
+                "calc": "fixed",
+                "fixedText": "30–50 ml بعد كل إسهال/ترجيع<br>أو 5 ml/kg بعد كل مرة حسب الملزمة",
+                "clinicalPearl": "يذاب الكيس في كمية الماء الصحيحة حسب الشركة/المرجع، ويعطى تدريجيًا بالملعقة. لا يستخدم كيس اليوم التالي.",
+                "keywords": [
+                        "ors",
+                        "محلول ارواء",
+                        "املاح الاماهة",
+                        "إسهال",
+                        "جفاف"
+                ]
+        },
+        {
+                "tradeName": "Otocalm Ear Drops",
+                "genericName": "Phenazone + Chlorbutol",
+                "category": "safe",
+                "badge": "👁️ عين / أذن",
+                "calc": "fixed",
+                "fixedText": "3–4 drops BID لمدة 3 أيام",
+                "clinicalPearl": "مسكن/مطهر للأذن. إذا خروج دم أو إفراز شديد/حمى، لا تستخدم قطرات عشوائيًا وحول ENT.",
+                "keywords": [
+                        "otocalm",
+                        "اوتوكالم",
+                        "قطرة اذن"
+                ]
+        },
+        {
+                "tradeName": "Paracetamol Drops",
+                "genericName": "Paracetamol",
+                "category": "syrup",
+                "badge": "🌡️ حرارة / ألم",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "100 mg / 1 ml",
+                                "dosePerKg": 12.5,
+                                "volumeMl": 1,
+                                "concMg": 100,
+                                "divideBy": 1,
+                                "frequency": "PRN"
+                        }
+                ],
+                "clinicalPearl": "خافض حرارة آمن. يحسب هنا على 12.5 mg/kg. يكرر كل 6 ساعات عند اللزوم، حد أقصى 4 مرات يوميًا. انتبه لإجمالي جرعات الباراسيتامول.",
+                "keywords": [
+                        "paracetamol drops",
+                        "adol drops",
+                        "أدول قطرات",
+                        "باراسيتامول قطرات"
+                ],
+                "doseMgKg": 12.5
+        },
+        {
+                "tradeName": "Paracetamol Syrup",
+                "genericName": "Paracetamol",
+                "category": "syrup",
+                "badge": "🌡️ حرارة / ألم",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "125 mg / 5 ml",
+                                "dosePerKg": 12.5,
+                                "volumeMl": 5,
+                                "concMg": 125,
+                                "divideBy": 1,
+                                "frequency": "PRN"
+                        },
+                        {
+                                "text": "250 mg / 5 ml",
+                                "dosePerKg": 12.5,
+                                "volumeMl": 5,
+                                "concMg": 250,
+                                "divideBy": 1,
+                                "frequency": "PRN"
+                        }
+                ],
+                "clinicalPearl": "خافض حرارة آمن. يحسب هنا على 12.5 mg/kg. يكرر كل 6 ساعات عند اللزوم، حد أقصى 4 مرات يوميًا. انتبه لإجمالي جرعات الباراسيتامول.",
+                "keywords": [
+                        "paracetamol",
+                        "adol",
+                        "capten",
+                        "doliprane",
+                        "paradenk",
+                        "باراسيتامول",
+                        "أدول",
+                        "كابتين"
+                ],
+                "doseMgKg": 12.5
+        },
+        {
+                "tradeName": "Picolax Drops",
+                "genericName": "Sodium Picosulphate",
+                "category": "safe",
+                "badge": "🚽 إمساك",
+                "calc": "fixed",
+                "fixedText": "<5 سنوات: 1–3 drops OD ليلًا<br>5–10 سنوات: 3–5 drops OD ليلًا",
+                "clinicalPearl": "للإمساك. لا يستخدم لفترات طويلة دون تقييم.",
+                "keywords": [
+                        "picolax",
+                        "sodium picosulphate",
+                        "بيكولاكس",
+                        "امساك"
+                ]
+        },
+        {
+                "tradeName": "Primperan Syrup",
+                "genericName": "Metoclopramide",
+                "category": "syrup",
+                "badge": "🤢 مضاد تقيؤ",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "5 mg / 5 ml",
+                                "dosePerKg": 0.1,
+                                "volumeMl": 5,
+                                "concMg": 5,
+                                "divideBy": 1,
+                                "frequency": "جرعة"
+                        }
+                ],
+                "clinicalPearl": "مضاد تقيؤ، يستخدم بحذر شديد في الأطفال بسبب أعراض عصبية حركية. لا يكرر عشوائيًا.",
+                "keywords": [
+                        "primperan syrup",
+                        "metoclopramide syrup",
+                        "بريمبران",
+                        "ترجيع"
+                ]
+        },
+        {
+                "tradeName": "Ranitidine Syrup",
+                "genericName": "Ranitidine",
+                "category": "syrup",
+                "badge": "🔥 حموضة / معدة",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "75 mg / 5 ml",
+                                "dosePerKg": 1,
+                                "volumeMl": 5,
+                                "concMg": 75,
+                                "divideBy": 1,
+                                "frequency": "TDS"
+                        },
+                        {
+                                "text": "150 mg / 5 ml",
+                                "dosePerKg": 1,
+                                "volumeMl": 5,
+                                "concMg": 150,
+                                "divideBy": 1,
+                                "frequency": "TDS"
+                        }
+                ],
+                "clinicalPearl": "مذكور في ملزمة حنين للحموضة. راجع البروتوكول المحلي لأن توفر/استخدام Ranitidine قد يختلف.",
+                "keywords": [
+                        "ranitidine",
+                        "zantac",
+                        "رانيتيدين",
+                        "حموضة"
+                ]
+        },
+        {
+                "tradeName": "Rinofed Plus Syrup",
+                "genericName": "Triprolidine + Pseudoephedrine + Paracetamol",
+                "category": "syrup",
+                "badge": "🤧 زكام / حساسية",
+                "calc": "fixed",
+                "fixedText": "2–5 سنوات: 2.5 ml TDS<br>6–12 سنة: 5 ml TDS<br>>12 سنة: 10 ml TDS",
+                "clinicalPearl": "للزكام والاحتقان. انتبه لأنه يحتوي باراسيتامول، فلا تجمعه مع جرعات باراسيتامول أخرى دون حساب.",
+                "keywords": [
+                        "rinofed",
+                        "rinofed plus",
+                        "رينوفيد",
+                        "زكام"
+                ]
+        },
+        {
+                "tradeName": "Salbutamol / Ventolin Syrup",
+                "genericName": "Salbutamol",
+                "category": "syrup",
+                "badge": "🫁 كحة / صدر",
+                "calc": "syrup",
+                "concentrations": [
+                        {
+                                "text": "2 mg / 5 ml",
+                                "dosePerKg": 0.3,
+                                "volumeMl": 5,
+                                "concMg": 2,
+                                "divideBy": 3,
+                                "frequency": "TDS"
+                        }
+                ],
+                "clinicalPearl": "المعادلة: الوزن × 0.25 = ml TDS. الشراب الفموي أقل تفضيلًا من النيبولايزر/البخاخ حسب Harriet Lane، وقد يسبب tachycardia أو tremor.",
+                "keywords": [
+                        "salbutamol syrup",
+                        "ventolin syrup",
+                        "فنتولين",
+                        "سالبيوتامول"
+                ]
+        },
+        {
+                "tradeName": "Sincomin Drops / Syrup",
+                "genericName": "Butamirate Citrate",
+                "category": "syrup",
+                "badge": "🫁 كحة / صدر",
+                "calc": "fixed",
+                "fixedText": "Drops: 2–12 شهر 10 drops TDS، 1–3 سنوات 15 drops TDS، >3 سنوات 25 drops TDS<br>Syrup: 3–6 سنوات 5 ml TDS، 6–12 سنة 10 ml TDS، >12 سنة 15 ml TDS",
+                "clinicalPearl": "للكحة حسب المرجع. حدد نوع الكحة وافحص الصدر قبل الصرف.",
+                "keywords": [
+                        "sincomin",
+                        "سنكومين",
+                        "كحة"
+                ]
+        },
+        {
+                "tradeName": "Soolan Syrup",
+                "genericName": "Chlorphenamine + Guaifenesin + Phenylephrine",
+                "category": "syrup",
+                "badge": "🫁 كحة / صدر",
+                "calc": "fixed",
+                "fixedText": ">1 سنة: 2.5 ml TDS<br>1–5 سنوات: 5 ml TDS<br>6–12 سنة: 10 ml TDS",
+                "clinicalPearl": "للكحة/الصدر حسب المرجع. غير مفضل عشوائيًا للرضع الصغار.",
+                "keywords": [
+                        "soolan",
+                        "سولان",
+                        "كحة"
+                ]
+        },
+        {
+                "tradeName": "Syr-Vit / Vitan / Multi-vit Syrup",
+                "genericName": "Multivitamin",
+                "category": "safe",
+                "badge": "🟢 مكملات",
+                "calc": "fixed",
+                "fixedText": "1–5 سنوات: 2.5 ml OD لمدة أسبوعين<br>5–10 سنوات: 5 ml OD<br>>10 سنوات: 10 ml OD",
+                "clinicalPearl": "مكمل غذائي. لا يعطى مع عدة أدوية دون حاجة حسب الملزمة.",
+                "keywords": [
+                        "syr-vit",
+                        "vitan",
+                        "multi-vit",
+                        "فيتامين",
+                        "مالتي فيتامين"
+                ]
+        },
+        {
+                "tradeName": "Trazole / Trazole Plus Syrup",
+                "genericName": "Metronidazole combination",
+                "category": "syrup",
+                "badge": "🦠 أميبا / جيارديا",
+                "calc": "metronidazoleComboSyrup",
+                "clinicalPearl": "للأميبا/الجيارديا حسب تقييم الطبيب. المعادلة المعتمدة: 30 × الوزن × 5 ÷ التركيز ÷ 3 = ml TDS، والمدة 14 يوم حسب ما اتفقنا.",
+                "keywords": [
+                        "trazole",
+                        "trazole plus",
+                        "ترازول",
+                        "اميبا",
+                        "جيارديا"
+                ],
+                "doseMgKg": 30,
+                "durationDays": "14 يوم",
+                "concentrations": [
+                        {
+                                "text": "100 mg / 5 ml",
+                                "concMg": 100,
+                                "volumeMl": 5
+                        },
+                        {
+                                "text": "200 mg / 5 ml",
+                                "concMg": 200,
+                                "volumeMl": 5
+                        }
+                ]
+        },
+        {
+                "tradeName": "Tussifin Syrup",
+                "genericName": "Chlorpheniramine Maleate",
+                "category": "syrup",
+                "badge": "🫁 كحة / صدر",
+                "calc": "fixed",
+                "fixedText": "1–5 سنوات: 5 ml TDS<br>5–12 سنة: 10 ml TDS",
+                "clinicalPearl": "للكحة المصحوبة بحساسية/احتقان حسب المرجع. قد يسبب نعاسًا.",
+                "keywords": [
+                        "tussifin",
+                        "توسيفين",
+                        "كحة"
+                ]
+        },
+        {
+                "tradeName": "Uricol Eff",
+                "genericName": "Hexamine + Piperazine",
+                "category": "safe",
+                "badge": "💧 مسالك / أملاح",
+                "calc": "fixed",
+                "fixedText": "1–5 سنوات: نصف sachet TDS لمدة 7 أيام<br>6–10 سنوات: 1 sachet TDS لمدة 7 أيام",
+                "clinicalPearl": "للكريستالات/الأملاح حسب المرجع. لا يعطى مع Augmentin في UTI حسب الملزمة، وشجع شرب الماء.",
+                "keywords": [
+                        "uricol",
+                        "يوريكول",
+                        "كريستالات",
+                        "املاح"
+                ]
+        },
+        {
+                "tradeName": "Albendazole Syrup",
+                "genericName": "Albendazole",
+                "category": "syrup",
+                "badge": "🪱 ديدان",
+                "calc": "albendazoleAge",
+                "clinicalPearl": "لعلاج الديدان. <5 سنوات: 100 mg جرعة واحدة. 5–10 سنوات: 200 mg جرعة واحدة. >10 سنوات: 400 mg جرعة واحدة. لا يستخدم إلا حسب تقييم الطبيب.",
+                "keywords": [
+                        "albendazole",
+                        "البندازول",
+                        "البيندازول",
+                        "ديدان",
+                        "worms"
+                ]
+        },
+        {
+                "tradeName": "Paradenk Suppository",
+                "genericName": "Paracetamol",
+                "category": "fever",
+                "badge": "🌡️ تحميلة حرارة",
+                "calc": "paradenkSupp",
+                "clinicalPearl": "تحميلة باراسيتامول للحرارة. حسب مذكرة د. حنين: أقل من 5 سنوات 125 mg، أكبر من 5 سنوات 250 mg. انتبه لإجمالي جرعات الباراسيتامول اليومية.",
+                "keywords": [
+                        "paradenk",
+                        "paracetamol suppository",
+                        "بارادنك",
+                        "تحميلة حرارة",
+                        "تحاميل"
+                ]
+        },
+        {
+                "tradeName": "Dolphin Suppository",
+                "genericName": "Diclofenac",
+                "category": "fever",
+                "badge": "🌡️ تحميلة حرارة / ألم",
+                "calc": "dolphinSupp",
+                "clinicalPearl": "تحميلة ديكلوفيناك. حسب مذكرة د. حنين: أقل من 5 سنوات 12.5 mg، أكبر من 5 سنوات 25 mg. تجنبها في الربو الحساس للـNSAIDs، الجفاف، مشاكل الكلى أو نقص الصفائح.",
+                "keywords": [
+                        "dolphin",
+                        "diclofenac suppository",
+                        "دولفين",
+                        "ديكلوفيناك",
+                        "تحميلة",
+                        "تحاميل"
+                ]
+        }
+];
+    allDrugs.sort((a,b)=>a.tradeName.localeCompare(b.tradeName));
+
+    const mainWeightInput = document.getElementById('mainWeight');
+    const searchInput = document.getElementById('searchInput');
+    const btnFavoritesFilter = document.getElementById('btnFavoritesFilter');
+    const drugsListContainer = document.getElementById('drugsList');
+    const noResultsDiv = document.getElementById('noResults');
+    const weightModal = document.getElementById('weightModal');
+    const bloodModal = document.getElementById('bloodModal');
+    const drugModal = document.getElementById('drugModal');
+    let activeDrug = null;
+    let showFavoritesOnly = false;
+    let favorites = JSON.parse(localStorage.getItem('pediatricDoseFavorites') || '[]');
+
+    function fmt(num, decimals=1) {
+        if (num === null || num === undefined || isNaN(num)) return '--';
+        const rounded = Math.round(num * Math.pow(10, decimals)) / Math.pow(10, decimals);
+        return String(rounded).replace(/\.0$/, '');
+    }
+
+    function getDrugFavoriteId(drug) {
+        return `${drug.tradeName}|${drug.genericName}`;
+    }
+
+    function saveFavorites() {
+        localStorage.setItem('pediatricDoseFavorites', JSON.stringify(favorites));
+    }
+
+    function toggleFavorite(drug) {
+        const id = getDrugFavoriteId(drug);
+        if (favorites.includes(id)) favorites = favorites.filter(x => x !== id);
+        else favorites.push(id);
+        saveFavorites();
+        applyDrugFilters();
+    }
+
+    function applyDrugFilters() {
+        const query = searchInput.value.toLowerCase().trim();
+        let filtered = allDrugs.filter(drug => {
+            const hay = [drug.tradeName, drug.genericName, drug.badge, ...(drug.keywords||[])].join(' ').toLowerCase();
+            const matchesSearch = !query || hay.includes(query);
+            const matchesFavorite = !showFavoritesOnly || favorites.includes(getDrugFavoriteId(drug));
+            return matchesSearch && matchesFavorite;
+        });
+        renderDrugsList(filtered);
+        btnFavoritesFilter.classList.toggle('active', showFavoritesOnly);
+        btnFavoritesFilter.innerText = showFavoritesOnly ? '⭐ عرض كل الأدوية' : '⭐ عرض المفضلة فقط';
+    }
+
+    function renderDrugsList(drugsToRender) {
+        drugsListContainer.innerHTML = '';
+        if (drugsToRender.length === 0) { noResultsDiv.style.display = 'block'; return; }
+        noResultsDiv.style.display = 'none';
+        drugsToRender.forEach(drug => {
+            const item = document.createElement('div');
+            item.className = `drug-item ${drug.category}`;
+            item.onclick = () => openDrugModal(drug);
+            const isFav = favorites.includes(getDrugFavoriteId(drug));
+            item.innerHTML = `<div class="drug-names"><span class="trade-name">${drug.tradeName}</span><span class="generic-name">${drug.genericName}</span></div><div class="drug-actions"><span class="cat-badge">${drug.badge || ''}</span><button class="fav-star ${isFav ? 'active' : ''}" title="إضافة للمفضلة">${isFav ? '★' : '☆'}</button></div>`;
+            item.querySelector('.fav-star').onclick = (event) => { event.stopPropagation(); toggleFavorite(drug); };
+            drugsListContainer.appendChild(item);
+        });
+    }
+
+    searchInput.addEventListener('input', applyDrugFilters);
+    btnFavoritesFilter.onclick = function() {
+        showFavoritesOnly = !showFavoritesOnly;
+        applyDrugFilters();
+    };
+    applyDrugFilters();
+
+    document.getElementById('btnCalcWeight').onclick = function() { weightModal.style.display='flex'; calculateEstimatedWeight(); };
+    document.getElementById('btnCloseWeightModal').onclick = function() { weightModal.style.display='none'; };
+
+    document.getElementById('btnBloodCalc').onclick = function() {
+        bloodModal.style.display = 'flex';
+        const bloodWeightInput = document.getElementById('bloodWeight');
+        bloodWeightInput.focus();
+        calculateBloodTransfusion();
+    };
+    document.getElementById('btnCloseBloodModal').onclick = function() { bloodModal.style.display = 'none'; };
+    document.getElementById('bloodWeight').addEventListener('input', calculateBloodTransfusion);
+
+    function calculateBloodTransfusion() {
+        const weight = parseFloat(document.getElementById('bloodWeight').value);
+        const box = document.getElementById('bloodResultBox');
+        if (isNaN(weight) || weight <= 0) {
+            box.style.display = 'none';
+            return;
+        }
+        document.getElementById('prbcValue').innerText = `${fmt(weight * 10)} – ${fmt(weight * 15)} mL`;
+        document.getElementById('wholeBloodValue').innerText = `${fmt(weight * 15)} – ${fmt(weight * 20)} mL`;
+        document.getElementById('ffpValue').innerText = `${fmt(weight * 15)} mL`;
+        document.getElementById('plateletsValue').innerText = `${fmt(weight * 10)} mL`;
+        box.style.display = 'block';
+    }
+    document.getElementById('ageCategory').onchange = function() {
+        const cat=this.value, label=document.getElementById('ageLabel'), input=document.getElementById('ageValue');
+        if(cat==='infant'){ label.innerText='2. أدخل العمر بالأشهر:'; input.placeholder='مثال: 6'; input.min='1'; input.max='12'; }
+        else if(cat==='child1_5'){ label.innerText='2. أدخل العمر بالسنوات:'; input.placeholder='مثال: 3'; input.min='1'; input.max='5'; }
+        else { label.innerText='2. أدخل العمر بالسنوات:'; input.placeholder='مثال: 8'; input.min='5'; input.max='14'; }
+        calculateEstimatedWeight();
+    };
+    document.getElementById('ageValue').oninput = calculateEstimatedWeight;
+    document.querySelectorAll('input[name="bodyBuild"]').forEach(r=>r.onchange=calculateEstimatedWeight);
+    function calculateEstimatedWeight() {
+        const cat=document.getElementById('ageCategory').value, age=parseFloat(document.getElementById('ageValue').value);
+        const resultBox=document.getElementById('estWeightResultBox'), acceptBtn=document.getElementById('btnAcceptWeight'), valueDiv=document.getElementById('estWeightValue');
+        if(isNaN(age)||age<=0){ resultBox.style.display='none'; acceptBtn.style.display='none'; return; }
+        let baseWeight = cat==='infant' ? (age+9)/2 : cat==='child1_5' ? 2*(age+5) : 4*age;
+        const build=document.querySelector('input[name="bodyBuild"]:checked').value;
+        if(build==='slim') baseWeight*=0.85; else if(build==='chubby') baseWeight*=1.15;
+        const finalWeight=Math.round(baseWeight*10)/10;
+        valueDiv.innerText=`${finalWeight} كجم`; resultBox.style.display='block'; acceptBtn.style.display='block';
+    }
+    document.getElementById('btnAcceptWeight').onclick = function() { mainWeightInput.value=parseFloat(document.getElementById('estWeightValue').innerText); weightModal.style.display='none'; if(activeDrug) updateDoseCalculation(); };
+
+    function openDrugModal(drug) {
+        activeDrug=drug;
+        document.getElementById('modalTradeName').innerText=drug.tradeName;
+        document.getElementById('modalGenericName').innerText=`(${drug.genericName})`;
+        document.getElementById('modalPearl').innerText=drug.clinicalPearl || '';
+        const header=document.getElementById('modalHeader');
+        header.style.backgroundColor = drug.category==='emergency'?'var(--emergency-color)':drug.category==='antibiotic'?'var(--antibiotic-color)':drug.category==='syrup'?'var(--syrup-color)':'var(--safe-color)';
+        document.getElementById('ivAntibioticOptions').style.display = (drug.calc==='ivAntibiotic') ? 'block' : 'none';
+        const syrupOptionsDiv=document.getElementById('syrupOptions'), selectElement=document.getElementById('syrupConcentration');
+        if(drug.concentrations && drug.concentrations.length){
+            syrupOptionsDiv.style.display='block'; selectElement.innerHTML='';
+            drug.concentrations.forEach((conc,idx)=>{ const opt=document.createElement('option'); opt.value=idx; opt.innerText=conc.text; selectElement.appendChild(opt); });
+        } else { syrupOptionsDiv.style.display='none'; selectElement.innerHTML=''; }
+        updateDoseCalculation(); drugModal.style.display='flex';
+    }
+
+    function needWeight() {
+        const weight=parseFloat(mainWeightInput.value);
+        if(isNaN(weight)||weight<=0){ document.getElementById('finalDoseValue').innerHTML="<span style='color:#7f8c8d; font-size:1.1rem;'>⚠️ الرجاء إدخال وزن الطفل الحقيقي أو المقدر أولاً في الأعلى!</span>"; return null; }
+        return weight;
+    }
+
+    function updateDoseCalculation() {
+        if(!activeDrug) return;
+        const result=document.getElementById('finalDoseValue');
+        const calc=activeDrug.calc;
+        if(calc==='fixed'){ result.innerHTML=activeDrug.fixedText; return; }
+        let weight=needWeight(); if(weight===null) return;
+
+        if(calc==='syrup'){
+            const conc=activeDrug.concentrations[document.getElementById('syrupConcentration').value || 0];
+            let ml=(weight*conc.dosePerKg*conc.volumeMl)/conc.concMg;
+            ml=ml/(conc.divideBy||1);
+            if(activeDrug.maxMl && ml>activeDrug.maxMl) ml=activeDrug.maxMl;
+            result.innerHTML=`<span style='color:#c0392b;'>${fmt(ml)} ml</span> <span style='color:#27ae60; font-size:1.15rem;'>${conc.frequency||''}</span>`;
+            return;
+        }
+        if(calc==='ivAntibiotic'){
+            const severity=document.querySelector('input[name="ivSeverity"]:checked').value;
+            const factor=severity==='severe'?activeDrug.severeFactor:activeDrug.factor;
+            const mg=Math.round((weight*factor)/(activeDrug.divideBy||2));
+            const f=activeDrug.frequency||'BD';
+            const txt=f==='TDS'?'ثلاث مرات يومياً':'مرتين يومياً';
+            result.innerHTML=`${mg} mg <span style='color:#2980b9; font-size:1.2rem;'>${f}</span><br><small style='color:#7f8c8d; font-size:0.85rem;'>(${txt})</small>`;
+            return;
+        }
+        if(calc==='ivAntibioticFixed'){
+            const mg=Math.round((weight*activeDrug.factor)/(activeDrug.divideBy||3));
+            result.innerHTML=`${mg} mg <span style='color:#2980b9; font-size:1.2rem;'>${activeDrug.frequency}</span><br><small style='color:#7f8c8d; font-size:0.85rem;'>(ثلاث مرات يومياً)</small>`;
+            return;
+        }
+        if(calc==='adrenalineDiluted'){
+            let mg=weight*(activeDrug.doseMgKg||0.01); if(activeDrug.maxMg && mg>activeDrug.maxMg) mg=activeDrug.maxMg;
+            const cc=mg/0.1; // بعد تخفيف 1ml Adrenaline + 9ml N/S = 0.1mg/ml
+            result.innerHTML=`الجرعة المطلوبة: <span style='color:#2980b9;'>${fmt(mg,2)} mg</span><br>اسحب: <span style='color:#c0392b;'>${fmt(cc,2)} cc بعد التخفيف</span><br><small style='color:#7f8c8d; font-size:0.85rem;'>التخفيف: 1 ml Adrenaline + 9 ml N/S = 10 ml</small>`;
+            return;
+        }
+        if(calc==='diazepamDiluted'){
+            let mg=weight*(activeDrug.doseMgKg||0.3); if(activeDrug.maxMg && mg>activeDrug.maxMg) mg=activeDrug.maxMg;
+            const cc=mg; // بعد التخفيف يصبح 1mg/ml
+            result.innerHTML=`الجرعة المطلوبة: <span style='color:#2980b9;'>${fmt(mg,2)} mg</span><br>اسحب: <span style='color:#c0392b;'>${fmt(cc,2)} cc بعد التخفيف</span><br><small style='color:#7f8c8d; font-size:0.85rem;'>التخفيف: 2 ml Diazepam + 8 ml N/S = 10 ml = 1 mg/ml</small>`;
+            return;
+        }
+        if(calc==='nebulizerMlKgMax'){
+            let ml=weight*(activeDrug.mlPerKg||activeDrug.doseMlKg||0.15);
+            let capped=false; if(activeDrug.maxMl && ml>activeDrug.maxMl){ ml=activeDrug.maxMl; capped=true; }
+            result.innerHTML=`<span style='color:#c0392b;'>${fmt(ml,2)} ml Nebulizer</span>${capped?`<br><small style='color:#7f8c8d; font-size:0.85rem;'>Max: 2.5 ml = أمبول واحد</small>`:''}`;
+            return;
+        }
+        if(calc==='buscopanHaneen'){
+            const ml=(0.5*weight)/3;
+            result.innerHTML=`<span style='color:#c0392b;'>${fmt(ml,2)} ml</span> <span style='color:#27ae60; font-size:1.15rem;'>TDS لمدة 3 أيام</span>`;
+            return;
+        }
+        if(calc==='dexamethasoneTwo'){
+            let low=weight*(activeDrug.lowMgKg||0.15);
+            let high=weight*(activeDrug.highMgKg||0.6); if(activeDrug.maxMg && high>activeDrug.maxMg) high=activeDrug.maxMg;
+            result.innerHTML=`جرعة منخفضة: <span style='color:#2980b9;'>${fmt(low,2)} mg</span><br>جرعة قصوى: <span style='color:#2980b9;'>${fmt(high,2)} mg</span>`;
+            return;
+        }
+        if(calc==='mlKg'){
+            let ml=weight*(activeDrug.mlKg||activeDrug.doseMlKg||activeDrug.mlPerKg||0);
+            if(activeDrug.maxMl && ml>activeDrug.maxMl) ml=activeDrug.maxMl;
+            result.innerHTML=`<span style='color:#c0392b;'>${fmt(ml,2)} ml</span>`;
+            return;
+        }
+        if(calc==='metronidazoleComboSyrup'){
+            const conc=activeDrug.concentrations[document.getElementById('syrupConcentration').value || 0];
+            const ml=(30*weight*(conc.volumeMl||5))/(conc.concMg||100)/3;
+            result.innerHTML=`<span style='color:#c0392b;'>${fmt(ml,2)} ml</span> <span style='color:#27ae60; font-size:1.15rem;'>TDS لمدة ${activeDrug.durationDays||'14 يوم'}</span>`;
+            return;
+        }
+        if(calc==='weightMg'){
+            let mg=weight*activeDrug.doseMgKg; if(activeDrug.maxMg && mg>activeDrug.maxMg) mg=activeDrug.maxMg;
+            result.innerHTML=`<span style='color:#2980b9;'>${fmt(mg,2)} mg</span>`;
+            return;
+        }
+        if(calc==='weightMgMl'){
+            let mg=weight*activeDrug.doseMgKg; if(activeDrug.maxMg && mg>activeDrug.maxMg) mg=activeDrug.maxMg;
+            const ml=mg/(activeDrug.concMgMl||1);
+            result.innerHTML=`${fmt(mg,2)} mg<br><span style='color:#2980b9; font-size:1.15rem;'>السحب: ${fmt(ml,2)} ml</span><br><small style='color:#7f8c8d; font-size:0.85rem;'>${activeDrug.unitNote||''}</small>`;
+            return;
+        }
+        if(calc==='mlPerKg'){
+            let ml=weight*(activeDrug.mlPerKg||activeDrug.doseMlKg||activeDrug.mlKg||0); if(activeDrug.maxMl && ml>activeDrug.maxMl) ml=activeDrug.maxMl;
+            const extra = activeDrug.fixedText ? `<br><small style='color:#7f8c8d; font-size:0.85rem; line-height:1.8; display:block; margin-top:8px;'>${activeDrug.fixedText}</small>` : '';
+            result.innerHTML=`<span style='color:#c0392b;'>${fmt(ml,2)} ml</span>${extra}`;
+            return;
+        }
+        if(calc==='mlPerKgMg'){
+            let ml=weight*activeDrug.mlPerKg; let mg=weight*activeDrug.doseMgKg;
+            result.innerHTML=`${fmt(ml,2)} ml<br><span style='color:#2980b9; font-size:1.15rem;'>يعادل: ${fmt(mg,1)} mg</span><br><small style='color:#7f8c8d; font-size:0.85rem;'>${activeDrug.concText||''}</small>`;
+            return;
+        }
+        if(calc==='rangeMlKg'){
+            result.innerHTML=`${fmt(weight*activeDrug.minMlKg)} - ${fmt(weight*activeDrug.maxMlKg)} ml`;
+            return;
+        }
+        if(calc==='directMlKg'){
+            let ml=weight*activeDrug.mlKg; if(activeDrug.maxMl && ml>activeDrug.maxMl) ml=activeDrug.maxMl;
+            result.innerHTML=`${fmt(ml,2)} ml <span style='color:#27ae60; font-size:1.15rem;'>${activeDrug.frequency||''}</span>`;
+            return;
+        }
+        if(calc==='directFormula' && activeDrug.formula==='motinorm'){
+            const ml=(0.5*weight)/3;
+            result.innerHTML=`${fmt(ml,2)} ml <span style='color:#27ae60; font-size:1.15rem;'>TDS</span>`;
+            return;
+        }
+        if(calc==='proton'){
+            const guide=fmt(weight*0.1,2);
+            result.innerHTML=`إرشاد حسابي: ${guide}<br><small style='color:#7f8c8d; font-size:0.85rem;'>أقل من 10 سنوات: نصف أمبولة — أكبر من 10 سنوات: أمبولة كاملة</small>`;
+            return;
+        }
+        if(calc==='albendazoleAge'){
+            result.innerHTML=`<small style='color:#7f8c8d; font-size:0.85rem;'>حسب العمر:</small><br><span style='color:#2980b9;'>أقل من 5 سنوات: 100 mg جرعة واحدة</span><br><span style='color:#2980b9;'>5–10 سنوات: 200 mg جرعة واحدة</span><br><span style='color:#2980b9;'>أكبر من 10 سنوات: 400 mg جرعة واحدة</span><br><small style='color:#7f8c8d; font-size:0.85rem;'>وتعاد بعد أسبوع حسب تقييم الطبيب</small>`;
+            return;
+        }
+        if(calc==='paradenkSupp'){
+            result.innerHTML=`<small style='color:#7f8c8d; font-size:0.85rem;'>حسب العمر:</small><br><span style='color:#2980b9;'>أقل من 5 سنوات: 125 mg suppository</span><br><span style='color:#2980b9;'>أكبر من 5 سنوات: 250 mg suppository</span><br><small style='color:#7f8c8d; font-size:0.85rem;'>انتبه لإجمالي جرعات Paracetamol اليومية</small>`;
+            return;
+        }
+        if(calc==='dolphinSupp'){
+            result.innerHTML=`<small style='color:#7f8c8d; font-size:0.85rem;'>حسب العمر:</small><br><span style='color:#2980b9;'>أقل من 5 سنوات: 12.5 mg suppository</span><br><span style='color:#2980b9;'>أكبر من 5 سنوات: 25 mg suppository</span><br><small style='color:#7f8c8d; font-size:0.85rem;'>تجنبها مع الجفاف، مشاكل الكلى، نقص الصفائح أو ربو حساس للـ NSAIDs</small>`;
+            return;
+        }
+        result.innerText='راجع الملاحظة السريرية لهذا الدواء.';
+    }
+
+    document.getElementById('btnCloseDrugModal').onclick=function(){ drugModal.style.display='none'; activeDrug=null; };
+    mainWeightInput.addEventListener('input',()=>{ if(activeDrug) updateDoseCalculation(); });
+    document.querySelectorAll('input[name="ivSeverity"]').forEach(r=>r.onchange=updateDoseCalculation);
+    document.getElementById('syrupConcentration').onchange=updateDoseCalculation;
+</script>
+<footer>
+    صُنع وتطوير بواسطة <strong>م. محمد باحقينه</strong> 🩺✨<br>
+    Reference: Harriet Lane Handbook
+</footer>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./service-worker.js");
+    });
+  }
+</script>
+</body>
+</html>
